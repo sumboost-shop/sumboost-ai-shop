@@ -659,6 +659,17 @@ render();
       var tg = window.Telegram.WebApp;
       tg.ready();
       tg.expand();
+      // Inside a Telegram Mini App, plain t.me links do NOT navigate:
+      // tapping "Telegram bot မှာ မှာပါ" did nothing, so customers
+      // could not reach the bot to order. Route every link to the
+      // bot through openTelegramLink so it opens the bot chat.
+      document.addEventListener("click", function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href*="t.me/sumbootpremiumbot"]') : null;
+        if (!a) return;
+        e.preventDefault();
+        try { tg.openTelegramLink(a.href); }
+        catch (err) { window.open(a.href, "_blank"); }
+      });
     }
   } catch (e) { /* plain browser: ignore */ }
 </script>
