@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>SumBoost AI Shop — ဆမ်ဘူစ် AI ဆိုင်</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:#eef6ef; --surface:#ffffff; --surface2:#f2f8f2;
+    --ink:#14231a; --muted:#5d7264; --line:#dce9dd;
+    --brand:#1d9e57; --brand-dark:#157a42; --brand-soft:#e2f5e8;
+    --accent:#f59e0b; --stock-bg:#dcf7e8; --stock-ink:#067647;
+    --out-bg:#fde8e0; --out-ink:#b42318;
+    --shadow:0 1px 2px rgba(20,60,35,.05),0 10px 26px -14px rgba(20,60,35,.25);
+    --nav-bg:rgba(255,255,255,.94);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0c1710; --surface:#15241a; --surface2:#1a2d20;
+      --ink:#edf6ee; --muted:#9db8a5; --line:#27402f;
+      --brand:#2fbf71; --brand-dark:#25a25e; --brand-soft:#173a26;
+      --stock-bg:#0d3524; --stock-ink:#4ade9e;
+      --out-bg:#3d1a12; --out-ink:#fda29b;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -14px rgba(0,0,0,.7);
+      --nav-bg:rgba(18,32,23,.94);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans Myanmar",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.65;-webkit-tap-highlight-color:transparent;
+    padding-bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:880px;margin:0 auto;padding:0 14px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  header{
+    background:linear-gradient(150deg,#0f5132,#1d9e57 70%,#35c47c);
+    color:#fff;padding:22px 0 18px;
+  }
+  .shop-name{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .bolt{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(145deg,#fbbf24,#f59e0b);border-radius:13px;
+    box-shadow:0 8px 20px -6px rgba(0,0,0,.4)}
+  .bolt svg{width:24px;height:24px;fill:#1c1206}
+  h1{margin:0;font-size:clamp(1.35rem,5vw,1.9rem);font-weight:800;line-height:1.3}
+  h1 .my{font-size:.62em;font-weight:600;color:#cdeeda;margin-left:8px;white-space:nowrap}
+  .tagline{margin:8px 0 0;color:#d9f2e2;font-size:.93rem;max-width:620px}
+  .price-note{margin:12px 0 0;font-size:.83rem;color:#cdeeda;display:flex;gap:7px;align-items:flex-start}
+  .price-note svg{width:15px;height:15px;flex:0 0 auto;margin-top:4px;stroke:#fbbf24}
+
+  .page{display:none;padding:16px 0 10px}
+  .page.active{display:block}
+  .page h2{margin:2px 0 6px;font-size:1.25rem;font-weight:800}
+  .page .sub{margin:0 0 16px;color:var(--muted);font-size:.93rem}
+
+  .toolbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    padding:12px 14px 10px;border-bottom:1px solid var(--line);margin:-16px -14px 0}
+  .search{position:relative}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;stroke:var(--muted);pointer-events:none}
+  .search input{width:100%;min-height:48px;padding:10px 44px 10px 42px;border:1.5px solid var(--line);
+    border-radius:14px;background:var(--surface);color:var(--ink);font-size:1rem}
+  .search input::placeholder{color:var(--muted)}
+  .search .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;
+    border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:1.1rem;display:none}
+  .search.has-text .clear{display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+    padding:7px 14px;min-height:40px;border-radius:999px;font-weight:600;font-size:.9rem}
+  .chip .n{color:var(--muted);font-weight:500;font-size:.82em;margin-left:4px}
+  .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .chip[aria-pressed="true"] .n{color:rgba(255,255,255,.78)}
+
+  .result-line{margin:14px 0 12px;color:var(--muted);font-size:.9rem}
+  .result-line strong{color:var(--ink)}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+  .card{text-align:left;width:100%;background:var(--surface);color:var(--ink);
+    border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px;
+    transition:transform .16s ease,border-color .16s ease}
+  @media(hover:hover){.card:hover{transform:translateY(-3px);border-color:var(--brand)}}
+  .card:active{transform:scale(.985)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .logo-tile{width:52px;height:52px;flex:0 0 auto;background:#fff;border:1px solid var(--line);
+    border-radius:14px;display:grid;place-items:center;padding:9px}
+  .logo-tile img{width:100%;height:100%;object-fit:contain;display:block}
+  .stock{display:inline-flex;align-items:center;gap:5px;background:var(--stock-bg);color:var(--stock-ink);
+    font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;margin-top:2px}
+  .stock::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .stock.out{background:var(--out-bg);color:var(--out-ink)}
+  .card.out .logo-tile img{filter:grayscale(1);opacity:.55}
+  .card.out .order-hint{color:var(--out-ink)}
+  .out-note{margin-top:16px;background:var(--out-bg);color:var(--out-ink);
+    border:1.5px solid currentColor;border-radius:15px;padding:13px 15px;
+    font-weight:700;font-size:.95rem;line-height:1.65}
+  .out-note[hidden]{display:none}
+  .p-name{font-weight:700;font-size:.97rem;line-height:1.45;margin:2px 0 0;overflow-wrap:anywhere}
+  .p-variant{color:var(--muted);font-size:.8rem;line-height:1.55;margin:0;overflow-wrap:anywhere}
+  .p-warranty{color:var(--muted);font-size:.8rem;display:flex;align-items:center;gap:6px;margin:0}
+  .p-warranty svg{width:15px;height:15px;flex:0 0 auto;stroke:var(--brand)}
+  .card-foot{margin-top:auto;padding-top:9px;border-top:1px dashed var(--line)}
+  .prices{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline}
+  .pr-mmk{font-size:1.12rem;font-weight:800}
+  .pr-mmk .u{font-size:.78rem;color:var(--muted);font-weight:700}
+  .pr-alt{color:var(--muted);font-size:.82rem;font-weight:600}
+  .order-hint{color:var(--brand-dark);font-weight:700;font-size:.85rem;margin-top:5px;display:inline-block}
+  @media(prefers-color-scheme:dark){.order-hint{color:var(--brand)}}
+  .empty{text-align:center;padding:52px 20px;color:var(--muted);background:var(--surface);
+    border:1.5px dashed var(--line);border-radius:18px}
+  .empty p{margin:0 0 6px;font-size:1.05rem;color:var(--ink);font-weight:700}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;
+    padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+  .panel h3{margin:0 0 8px;font-size:1.05rem;font-weight:800}
+  .panel p{margin:0 0 10px;font-size:.95rem}
+  .panel p:last-child{margin-bottom:0}
+  .muted{color:var(--muted)}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .steps li{display:flex;gap:12px;align-items:flex-start}
+  .step-n{width:30px;height:30px;flex:0 0 auto;border-radius:50%;background:var(--brand-soft);
+    color:var(--brand-dark);display:grid;place-items:center;font-weight:800;font-size:.92rem}
+  @media(prefers-color-scheme:dark){.step-n{color:var(--brand)}}
+  .steps p{margin:3px 0 0;font-size:.95rem}
+  code.oid{background:var(--brand-soft);color:var(--brand-dark);font-weight:800;
+    padding:1px 8px;border-radius:8px;font-family:inherit}
+  @media(prefers-color-scheme:dark){code.oid{color:var(--brand)}}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;
+    border-radius:13px;padding:12px 20px;min-height:48px;font-weight:700;font-size:.97rem;
+    text-decoration:none;transition:filter .15s,transform .12s}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+  .btn-block{width:100%}
+
+  .pay-grid{display:grid;gap:12px}
+  @media(min-width:640px){.pay-grid{grid-template-columns:1fr 1fr}}
+  .pay-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:16px;box-shadow:var(--shadow)}
+  .pay-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+  .pay-badge{width:42px;height:42px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;
+    font-weight:800;font-size:.8rem;color:#fff}
+  .pay-name{font-weight:800;font-size:1rem;line-height:1.35}
+  .pay-cur{color:var(--muted);font-size:.8rem}
+  .pay-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+  .pay-num{font-weight:800;font-size:1.05rem;letter-spacing:.4px;overflow-wrap:anywhere}
+  .pay-holder{color:var(--muted);font-size:.86rem;margin-top:8px}
+  .copy-btn{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);color:var(--brand-dark);
+    font-weight:700;font-size:.84rem;border-radius:10px;padding:8px 13px;min-height:40px}
+  @media(prefers-color-scheme:dark){.copy-btn{color:var(--brand)}}
+  .pay-soon{color:var(--muted);font-size:.92rem;background:var(--surface2);
+    border:1.5px dashed var(--line);border-radius:12px;padding:11px 12px}
+
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--nav-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .bottom-nav .inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+  .nav-btn{border:0;background:transparent;color:var(--muted);padding:9px 2px 8px;min-height:62px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.76rem;font-weight:600}
+  .nav-btn .ic{font-size:1.32rem;line-height:1.25;filter:grayscale(.55);opacity:.75}
+  .nav-btn[aria-current="page"]{color:var(--brand-dark)}
+  @media(prefers-color-scheme:dark){.nav-btn[aria-current="page"]{color:var(--brand)}}
+  .nav-btn[aria-current="page"] .ic{filter:none;opacity:1}
+
+  .scrim{position:fixed;inset:0;z-index:50;background:rgba(6,20,12,.58);
+    opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:92dvh;overflow-y:auto;
+    background:var(--surface);color:var(--ink);border-radius:24px 24px 0 0;
+    padding:14px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateY(105%);transition:transform .28s cubic-bezier(.32,.72,.24,1);
+    box-shadow:0 -18px 50px rgba(0,0,0,.35)}
+  @media(min-width:720px){
+    .sheet{left:50%;right:auto;bottom:50%;width:min(580px,calc(100vw - 40px));
+      border-radius:24px;padding-bottom:22px;
+      transform:translate(-50%,calc(50% + 40px));opacity:0;pointer-events:none;
+      transition:transform .26s cubic-bezier(.32,.72,.24,1),opacity .2s}
+    .sheet.open{transform:translate(-50%,50%);opacity:1;pointer-events:auto}
+    .grab{display:none}
+    .sheet-actions{bottom:-22px}
+  }
+  .sheet.open{transform:translateY(0)}
+  .grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+  .sheet-head{display:flex;gap:14px;align-items:flex-start}
+  .sheet-head .logo-tile{width:68px;height:68px;border-radius:17px;padding:11px}
+  .sheet-head h2{margin:0;font-size:1.16rem;line-height:1.45;font-weight:800;padding-right:36px;overflow-wrap:anywhere}
+  .close-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;
+    background:var(--surface2);color:var(--muted);font-size:1.05rem;display:grid;place-items:center}
+  .sheet-prices{margin:16px 0 4px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .price-box{background:var(--surface2);border:1px solid var(--line);border-radius:15px;
+    padding:11px 8px;text-align:center}
+  .price-box .amt{font-weight:800;font-size:1.06rem;line-height:1.4;overflow-wrap:anywhere}
+  .price-box .lbl{color:var(--muted);font-size:.76rem;font-weight:600}
+  .sheet-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;color:var(--muted);font-size:.88rem;align-items:center}
+  .sheet h3{margin:20px 0 12px;font-size:1.02rem;font-weight:800}
+  .cur-toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cur-btn{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:15px;
+    padding:12px 10px;min-height:56px;font-weight:800;font-size:1rem}
+  .cur-btn small{display:block;font-weight:600;color:var(--muted);font-size:.8rem}
+  .cur-btn[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+  .pay-list{display:grid;gap:10px;margin-top:12px}
+  .sheet-actions{display:grid;gap:10px;margin-top:22px;position:sticky;
+    bottom:calc(-20px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--surface);padding:14px 0 6px;border-top:1px solid var(--line);
+    box-shadow:0 -12px 24px -18px rgba(0,0,0,.45)}
+  @media(min-width:480px){.sheet-actions{grid-template-columns:1fr auto}}
+  .copied-note{text-align:center;color:var(--stock-ink);font-weight:700;font-size:.9rem;
+    min-height:1.4em;margin:10px 0 0}
+
+  footer{padding:18px 14px 8px;text-align:center;color:var(--muted);font-size:.88rem}
+  footer a{color:var(--brand-dark);font-weight:700;text-decoration:none}
+  @media(prefers-color-scheme:dark){footer a{color:var(--brand)}}
+
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .card,.sheet,.scrim{transition:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="shop-name">
+      <span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2z"/></svg></span>
+      <h1>SumBoost AI Shop<span class="my">ဆမ်ဘူစ် AI ဆိုင်</span></h1>
+    </div>
+    <p class="tagline">AI subscription နဲ့ digital ပစ္စည်းတွေကို ကျပ် / ဘတ် နှစ်မျိုးလုံးနဲ့ ဝယ်ယူနိုင်ပါတယ်။ ပစ္စည်းတစ်ခုကို နှိပ်ပြီး မှာယူပုံ အဆင့်ဆင့်ကို ကြည့်ပါ။</p>
+    <p class="price-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+      <span>ဈေးနှုန်းများသည် 31 Dec 2026 23:10 (Bangkok) StoreBat live ဈေးအတိုင်း ဖြစ်ပြီး ပြောင်းလဲနိုင်ပါသည်။ မမှာယူခင် ဈေးနှုန်းကို ပြန်စစ်ပေးပါ။</span>
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="page active" id="page-shop" aria-label="ဆိုင်">
+    <div class="toolbar">
+      <div class="search" id="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input type="search" id="search" placeholder="ပစ္စည်း ရှာပါ… ဥပမာ ChatGPT, CapCut, VPN" aria-label="ပစ္စည်း ရှာပါ" autocomplete="off" />
+        <button type="button" class="clear" id="search-clear" aria-label="ရှာထားတာ ရှင်းပါ">✕</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="အမျိုးအစား ရွေးပါ"></div>
+    </div>
+    <p class="result-line" id="result-line" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <p>ရှာနေတဲ့ ပစ္စည်း မတွေ့ပါ</p>
+      <span>နာမည် အခြားတစ်မျိုး ရိုက်ရှာကြည့်ပါ၊ ဒါမှမဟုတ် အမျိုးအစား ပြောင်းကြည့်ပါ။</span><br />
+      <button type="button" class="btn btn-ghost" id="empty-reset" style="margin-top:14px">အားလုံး ပြန်ပြပါ</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-orders" aria-label="မှာယူမှုများ">
+    <h2>📦 မှာယူမှုများ</h2>
+    <p class="sub">မှာယူမှုတွေကို ဒီစာမျက်နှာမှာ မဟုတ်ဘဲ Telegram bot ထဲမှာ လိုက်ကြည့်ရပါတယ်။</p>
+    <div class="panel">
+      <h3>မှာယူမှု အခြေအနေ ဘယ်လို ကြည့်ရမလဲ</h3>
+      <p>ဝယ်သူက Telegram bot <b>@sumbootpremiumbot</b> ထဲမှာ ကိုယ့်မှာယူမှု အခြေအနေကို မေးလို့ ရပါတယ်။ ဆိုင်ရှင် (admin) က bot ထဲမှာ <b>/orders</b> နဲ့ မှာယူမှုအားလုံးကို ကြည့်ပြီး အတည်ပြုပေးပါတယ်။</p>
+      <p class="muted">မှာယူမှုတိုင်းမှာ <code class="oid">SB-0001</code> ပုံစံ Order အမှတ် တစ်ခုစီ ရှိပါတယ်။ မေးမြန်းတဲ့အခါ အဲဒီ အမှတ်ကို ပြောပေးပါ။</p>
+    </div>
+    <div class="panel">
+      <h3>မှာယူပုံ အဆင့်ဆင့်</h3>
+      <ol class="steps">
+        <li><span class="step-n">1</span><p><b>ဆိုင်</b> စာမျက်နှာက ပစ္စည်းရွေးပြီး ငွေပေးမယ့် ငွေကြေး (ကျပ် / ဘတ်) ရွေးပါ</p></li>
+        <li><span class="step-n">2</span><p>ပြထားတဲ့ ငွေပေးရန် အကောင့်ဆီ ငွေလွှဲပါ</p></li>
+        <li><span class="step-n">3</span><p>ငွေလွှဲ screenshot ကို Telegram bot <b>@sumbootpremiumbot</b> ကနေ admin ဆီ ပို့ပါ</p></li>
+        <li><span class="step-n">4</span><p>admin က ငွေဝင်တာ စစ်ပြီး အတည်ပြုပါမယ် — Order အမှတ် (<code class="oid">SB-0001</code> ပုံစံ) ရပါမယ်</p></li>
+        <li><span class="step-n">5</span><p>အတည်ပြုပြီးရင် account / code ကို bot ကနေပဲ ပို့ပေးပါမယ်</p></li>
+      </ol>
+    </div>
+    <a class="btn btn-primary btn-block" href="https://t.me/sumbootpremiumbot" target="_blank" rel="noopener">Telegram bot မှာ မှာယူမှု ကြည့်ပါ</a>
+  </section>
+
+  <section class="page" id="page-wallet" aria-label="ပိုက်ဆံအိတ်">
+    <h2>💰 ပိုက်ဆံအိတ်</h2>
+    <p class="sub">ဒီဆိုင်မှာ wallet balance မရှိပါ — ကြိုတင် ငွေဖြည့်စရာ မလိုပါဘူး။ ပစ္စည်းဝယ်တဲ့အခါ အောက်ပါ အကောင့်တွေဆီ တိုက်ရိုက် ငွေလွှဲရုံပါပဲ။</p>
+    <div class="pay-grid" id="wallet-pays"></div>
+    <div class="panel" style="margin-top:14px">
+      <h3>ငွေလွှဲပြီးရင်</h3>
+      <p>ငွေလွှဲ screenshot ကို Telegram bot <b>@sumbootpremiumbot</b> ကနေ admin ဆီ ပို့ပေးပါ။ admin အတည်ပြုပြီးရင် account / code ပို့ပေးပါမယ်။</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-invite" aria-label="ဖိတ်ခေါ်ရန်">
+    <h2>👥 ဖိတ်ခေါ်ရန်</h2>
+    <p class="sub">သူငယ်ချင်းတွေကို SumBoost AI ဆိုင် အကြောင်း ပြောပြပြီး ဖိတ်ခေါ်လိုက်ပါ။</p>
+    <div class="panel">
+      <h3>ဖိတ်ခေါ်ပုံ</h3>
+      <p>အောက်က bot link ကို သူငယ်ချင်းဆီ ပို့ပေးရုံပါပဲ။ သူငယ်ချင်းက link ကို နှိပ်ပြီး bot ထဲမှာ ပစ္စည်းတွေ ကြည့်ရှု မှာယူနိုင်ပါတယ်။</p>
+      <div class="pay-row">
+        <span class="pay-num" style="font-size:.98rem">t.me/sumbootpremiumbot</span>
+        <button type="button" class="copy-btn" data-copy="https://t.me/sumbootpremiumbot">Link ကူးပါ</button>
+      </div>
+      <p class="copied-note" id="invite-copied" aria-live="polite"></p>
+    </div>
+    <div class="panel">
+      <h3>ဆုကြေး အကြောင်း</h3>
+      <p>ဒီဆိုင်မှာ referral ဆုကြေး / wallet credit စနစ် <b>မရှိပါ</b>။ ဖိတ်ခေါ်တာက သူငယ်ချင်းကို ဆိုင်အကြောင်း သိစေဖို့ပဲ ဖြစ်ပြီး ဆုကြေး ရမှာ မဟုတ်ပါဘူး။</p>
+    </div>
+    <a class="btn btn-primary btn-block" href="https://t.me/sumbootpremiumbot" target="_blank" rel="noopener">Telegram bot ဖွင့်ပါ</a>
+  </section>
+
+  <section class="page" id="page-account" aria-label="အကောင့်">
+    <h2>👤 အကောင့်</h2>
+    <p class="sub">ဆိုင်အကြောင်းနဲ့ စည်းမျဉ်းများ</p>
+    <div class="panel">
+      <h3>ဆိုင်အကြောင်း</h3>
+      <p><b>SumBoost AI ဆိုင်</b> — AI subscription များ (ChatGPT, Gemini, Claude စသည်) နဲ့ digital ပစ္စည်းတွေကို မြန်မာကျပ် (KBZPay / Wave) နဲ့ဖြစ်စေ၊ ထိုင်းဘတ် (Thai bank / TrueMoney / PromptPay) နဲ့ဖြစ်စေ ဝယ်ယူနိုင်ပါတယ်။</p>
+    </div>
+    <div class="panel">
+      <h3>ဆက်သွယ်ရန်</h3>
+      <p>မေးမြန်းရန် / မှာယူရန် — Telegram bot <b>@sumbootpremiumbot</b></p>
+      <a class="btn btn-primary" href="https://t.me/sumbootpremiumbot" target="_blank" rel="noopener">Telegram bot ဖွင့်ပါ</a>
+    </div>
+    <div class="panel">
+      <h3>အာမခံ စည်းမျဉ်း</h3>
+      <p>ပစ္စည်းတစ်ခုချင်းစီမှာ ရေးထားတဲ့ warranty အတိုင်း အာမခံ ပေးပါတယ်။ Warranty ကာလအတွင်း ပြဿနာ ရှိရင် Order အမှတ် (<code class="oid">SB-0001</code> ပုံစံ) နဲ့အတူ bot ကနေ ဆက်သွယ်ပေးပါ။</p>
+    </div>
+    <div class="panel">
+      <h3>ဈေးနှုန်း မှတ်ချက်</h3>
+      <p>ဈေးနှုန်းတွေက 31 Dec 2026 23:10 (Bangkok) StoreBat live ဈေးကို အခြေခံထားပြီး အမြတ် ၃၀၀ ကျပ် / ၂ ဘတ် ပေါင်းထားပါတယ်။ ဈေးနှုန်း ပြောင်းလဲနိုင်လို့ မမှာယူခင် ဈေးကို ပြန်စစ်ပေးပါ။</p>
+    </div>
+  </section>
+
+  <footer>SumBoost AI Shop · Telegram bot <a href="https://t.me/sumbootpremiumbot" target="_blank" rel="noopener">@sumbootpremiumbot</a></footer>
+</main>
+
+<nav class="bottom-nav" aria-label="အဓိက မီနူး">
+  <div class="inner">
+    <button type="button" class="nav-btn" data-page="shop" aria-current="page"><span class="ic">🛍</span>ဆိုင်</button>
+    <button type="button" class="nav-btn" data-page="orders"><span class="ic">📦</span>မှာယူမှုများ</button>
+    <button type="button" class="nav-btn" data-page="wallet"><span class="ic">💰</span>ပိုက်ဆံအိတ်</button>
+    <button type="button" class="nav-btn" data-page="invite"><span class="ic">👥</span>ဖိတ်ခေါ်ရန်</button>
+    <button type="button" class="nav-btn" data-page="account"><span class="ic">👤</span>အကောင့်</button>
+  </div>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <button type="button" class="close-x" id="sheet-close" aria-label="ပိတ်ပါ">✕</button>
+  <div class="sheet-head">
+    <span class="logo-tile"><img id="sheet-logo" src="data:image/png;base64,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" alt="" /></span>
+    <div>
+      <h2 id="sheet-title"></h2>
+      <p class="p-variant" id="sheet-variant"></p>
+    </div>
+  </div>
+  <div class="sheet-prices">
+    <div class="price-box"><div class="amt" id="sp-mmk"></div><div class="lbl">ကျပ် · MMK</div></div>
+    <div class="price-box"><div class="amt" id="sp-thb"></div><div class="lbl">ဘတ် · THB</div></div>
+    <div class="price-box"><div class="amt" id="sp-usd"></div><div class="lbl">ဒေါ်လာ · USD</div></div>
+  </div>
+  <div class="sheet-meta">
+    <span class="stock" id="sheet-stock">Stock ရှိသည်</span>
+    <span class="p-warranty" id="sheet-warranty"></span>
+  </div>
+  <p class="out-note" id="sheet-out-note" hidden>ဒီပစ္စည်းက လက်ရှိမှာ ကုန်နေပါပြီ — အခုအချိန်မှာ မှာယူလို့ မရသေးပါ။ Stock ပြန်ဝင်မှ မှာယူနိုင်ပါမယ်။ Stock ပြန်ဝင်ချိန် သိချင်ရင် Telegram bot @sumbootpremiumbot မှာ မေးမြန်းပါ။</p>
+
+  <h3 id="sheet-steps-title">မှာယူပုံ အဆင့်ဆင့်</h3>
+  <ol class="steps" id="sheet-steps">
+    <li><span class="step-n">1</span>
+      <div style="flex:1">
+        <p style="margin-top:3px">ငွေပေးမယ့် ငွေကြေး ရွေးပါ</p>
+        <div class="cur-toggle" style="margin-top:10px" role="group" aria-label="ငွေကြေး ရွေးပါ">
+          <button type="button" class="cur-btn" id="pay-mmk" aria-pressed="true">ကျပ်နဲ့ ပေးမယ်<small id="pay-mmk-amt"></small></button>
+          <button type="button" class="cur-btn" id="pay-thb" aria-pressed="false">ဘတ်နဲ့ ပေးမယ်<small id="pay-thb-amt"></small></button>
+        </div>
+      </div>
+    </li>
+    <li><span class="step-n">2</span>
+      <div style="flex:1">
+        <p style="margin-top:3px">အောက်ပါ အကောင့်ဆီ ငွေလွှဲပါ</p>
+        <div class="pay-list" id="sheet-pays"></div>
+      </div>
+    </li>
+    <li><span class="step-n">3</span><p>အောက်က <b>«Telegram bot မှာ မှာပါ»</b> ခလုပ်ကို နှိပ်ပါ — bot chat ပွင့်လာပြီး မှာယူစာလည်း အလိုအလျောက် ကူးပြီးသား ဖြစ်ပါမယ်။ အဲဒီ chat ထဲမှာ paste လုပ်ပြီး ငွေလွှဲ screenshot နဲ့အတူ ပို့ပါ</p></li>
+    <li><span class="step-n">4</span><p>admin အတည်ပြုပြီးရင် account / code ပို့ပေးပါမယ်</p></li>
+  </ol>
+
+  <p class="copied-note" id="copied-note" aria-live="polite"></p>
+  <div class="sheet-actions">
+    <a class="btn btn-primary" id="sheet-order-btn" href="https://t.me/sumbootpremiumbot" target="_blank" rel="noopener">Telegram bot မှာ မှာပါ</a>
+    <button type="button" class="btn btn-ghost" id="copy-order">မှာယူစာ ကူးပါ</button>
+  </div>
+</section>
+
+<script>
+var PRODUCTS = [
+{"n":"ChatGPT Go – 3 Months (1D Warranty)","v":"ChatGPT Go – 3 Months (1D Warranty)","usd":3.99,"mmk":23400,"thb":138,"w":"24 hours warranty","stock":"out of stock","c":"AI Chat","logo":"data:image/png;base64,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"},
+{"n":"ChatGPT Plus 1M Ready Account","v":"Chatgpt plus 1M (PIX--Visa card) 12h warranty","usd":4.19,"mmk":24600,"thb":144,"w":"12h warranty","stock":"in stock","c":"AI Chat","logo":"data:image/png;base64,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"},
+{"n":"ChatGPT Plus 1M Ready Account","v":"Chatgpt plus (Apple pay) (iCloud)12 hwarranty","usd":5.25,"mmk":30800,"thb":181,"w":"12 hours","stock":"in stock","c":"AI Chat","logo":"data:image/png;base64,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"},
+{"n":"ChatGPT Team / Business 1M Invite (Single Slot)","v":"ChatGPT - Slot GPT TEAM 30D (W20D)","usd":12.99,"mmk":75600,"thb":444,"w":"20D","stock":"in stock","c":"AI Chat","logo":"data:image/png;base64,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"},
+{"n":"Claude API Token / Credit","v":"API 10M Token Claude 1Day Warranty","usd":1.25,"mmk":7600,"thb":45,"w":"1 days warranty","stock":"out of stock","c":"AI Chat","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRDk3NzU3IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q2xhdWRlPC90aXRsZT48cGF0aCBkPSJtNC43MTQ0IDE1Ljk1NTUgNC43MTc0LTIuNjQ3MS4wNzktLjIzMDctLjA3OS0uMTI3NWgtLjIzMDdsLS43ODkzLS4wNDg2LTIuNjk1Ni0uMDcyOS0yLjMzNzUtLjA5NzEtMi4yNjQ2LS4xMjE0LS41NzA3LS4xMjE1LS41MzQzLS43MDQyLjA1NDYtLjM1MjIuNDc5Ny0uMzIxOC42ODYuMDYwOCAxLjUxNzkuMTAzMiAyLjI3NjcuMTU3OCAxLjY1MTQuMDk3MiAyLjQ0NjguMjU1aC4zODg2bC4wNTQ2LS4xNTc5LS4xMzM2LS4wOTcxLS4xMDMyLS4wOTcyTDYuOTczIDkuODM1NmwtMi41NS0xLjY4NzktMS4zMzU2LS45NzE0LS43MjI1LS40OTE4LS4zNjQzLS40NjE0LS4xNTc4LTEuMDA3OC42NTU3LS43MjI1Ljg4MDMuMDYwNy4yMjQ2LjA2MDcuODkyNS42ODYgMS45MDY0IDEuNDc1NCAyLjQ4OTMgMS44MzM2LjM2NDMuMzAzNS4xNDU3LS4xMDMyLjAxODItLjA3MjgtLjE2NC0uMjczMy0xLjM1MzktMi40NDY3LTEuNDQ1LTIuNDg5My0uNjQzNS0xLjAzMi0uMTctLjYxOTRjLS4wNjA3LS4yNTUtLjEwMzItLjQ2NzQtLjEwMzItLjcyODVMNi4yODcuMTMzNSA2LjY5OTcgMGwuOTk1Ny4xMzM2LjQxOS4zNjQyLjYxOTIgMS40MTQ3IDEuMDAxOCAyLjIyODIgMS41NTQzIDMuMDI5Ni40NTUzLjg5ODUuMjQyOS44MzE4LjA5MS4yNTVoLjE1Nzl2LS4xNDU3bC4xMjc1LTEuNzA2LjIzNjgtMi4wOTQ3LjIzMDctMi42OTU3LjA3ODktLjc1ODkuMzc2NC0uOTEwNy43NDY4LS40OTE4LjU4MjguMjc5My40Nzk3LjY4Ni0uMDY2OC40NDMzLS4yODUzIDEuODUxNy0uNTU4NiAyLjkwMjEtLjM2NDMgMS45NDI5aC4yMTI1bC4yNDI5LS4yNDI5Ljk4MzUtMS4zMDUzIDEuNjUxNC0yLjA2NDMuNzI4Ni0uODE5Ni44NS0uOTA0Ni41NDY0LS40MzExaDEuMDMyMWwuNzU5IDEuMTI5My0uMzQgMS4xNjU3LTEuMDYyNSAxLjM0NzgtLjg4MDQgMS4xNDE0LTEuMjYyOCAxLjctLjc4OTMgMS4zNi4wNzI5LjEwOTMuMTg4Mi0uMDE4MyAyLjg1MzUtLjYwNyAxLjU0MjEtLjI3OTQgMS44Mzk2LS4zMTU3LjgzMTguMzg4Ni4wOTEuMzk0Ni0uMzI3OC44MDc1LTEuOTY3LjQ4NTctMi4zMDcyLjQ2MTQtMy40MzY0LjgxMzYtLjA0MjUuMDMwNC4wNDg2LjA2MDcgMS41NDgyLjE0NTcuNjYxOC4wMzY0aDEuNjIxbDMuMDE3NS4yMjQ3Ljc4OTIuNTIyLjQ3MzYuNjM3Ni0uMDc5LjQ4NTctMS4yMTQyLjYxOTMtMS42MzkzLS4zODg2LTMuODI1LS45MTA3LTEuMzExMy0uMzI3OWgtLjE4MjJ2LjEwOTNsMS4wOTI5IDEuMDY4NiAyLjAwMzUgMS44MDkyIDIuNTA3NSAyLjMzMTQuMTI3NS41NzY4LS4zMjE4LjQ1NTQtLjM0LS4wNDg2LTIuMjAzOS0xLjY1NzUtLjg1LS43NDY4LTEuOTI0Ni0xLjYyMWgtLjEyNzV2LjE3bC40NDMyLjY0OTYgMi4zNDM2IDMuNTIxNC4xMjE0IDEuMDgwNy0uMTcuMzUyMS0uNjA3MS4yMTI1LS42Njc5LS4xMjE0LTEuMzcyMS0xLjkyNDZMMTQuMzggMTcuOTU5bC0xLjE0MTQtMS45NDI4LS4xMzk3LjA3OS0uNjc0IDcuMjU1Mi0uMzE1Ni4zNzAzLS43Mjg2LjI3OTMtLjYwNzEtLjQ2MTQtLjMyMTgtLjc0NjguMzIxOC0xLjQ3NTMuMzg4Ni0xLjkyNDYuMzE1Ny0xLjUzLjI4NTMtMS45MDA0LjE3LS42MzE0LS4wMTIxLS4wNDI1LS4xMzk3LjAxODItMS40MzI4IDEuOTY3Mi0yLjE3OTYgMi45NDQ2LTEuNzI0MyAxLjg0NTYtLjQxMjguMTY0LS43MTY0LS4zNzA0LjA2NjctLjY2MTguNDAwOC0uNTg4OSAyLjM4Ni0zLjAzNTcgMS40Mzg5LTEuODgyLjkyOS0xLjA4NjgtLjAwNjItLjE1NzloLS4wNTQ2bC02LjMzODUgNC4xMTY0LTEuMTI5My4xNDU3LS40ODU3LS40NTU0LjA2MDgtLjc0NjcuMjMwNy0uMjQyOSAxLjkwNjQtMS4zMTE0WiIvPjwvc3ZnPg=="},
+{"n":"Claude API Token / Credit","v":"Claude 100$ Api 30 D warranty","usd":1.43,"mmk":8600,"thb":51,"w":"30 days warranty","stock":"out of stock","c":"AI Chat","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRDk3NzU3IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q2xhdWRlPC90aXRsZT48cGF0aCBkPSJtNC43MTQ0IDE1Ljk1NTUgNC43MTc0LTIuNjQ3MS4wNzktLjIzMDctLjA3OS0uMTI3NWgtLjIzMDdsLS43ODkzLS4wNDg2LTIuNjk1Ni0uMDcyOS0yLjMzNzUtLjA5NzEtMi4yNjQ2LS4xMjE0LS41NzA3LS4xMjE1LS41MzQzLS43MDQyLjA1NDYtLjM1MjIuNDc5Ny0uMzIxOC42ODYuMDYwOCAxLjUxNzkuMTAzMiAyLjI3NjcuMTU3OCAxLjY1MTQuMDk3MiAyLjQ0NjguMjU1aC4zODg2bC4wNTQ2LS4xNTc5LS4xMzM2LS4wOTcxLS4xMDMyLS4wOTcyTDYuOTczIDkuODM1NmwtMi41NS0xLjY4NzktMS4zMzU2LS45NzE0LS43MjI1LS40OTE4LS4zNjQzLS40NjE0LS4xNTc4LTEuMDA3OC42NTU3LS43MjI1Ljg4MDMuMDYwNy4yMjQ2LjA2MDcuODkyNS42ODYgMS45MDY0IDEuNDc1NCAyLjQ4OTMgMS44MzM2LjM2NDMuMzAzNS4xNDU3LS4xMDMyLjAxODItLjA3MjgtLjE2NC0uMjczMy0xLjM1MzktMi40NDY3LTEuNDQ1LTIuNDg5My0uNjQzNS0xLjAzMi0uMTctLjYxOTRjLS4wNjA3LS4yNTUtLjEwMzItLjQ2NzQtLjEwMzItLjcyODVMNi4yODcuMTMzNSA2LjY5OTcgMGwuOTk1Ny4xMzM2LjQxOS4zNjQyLjYxOTIgMS40MTQ3IDEuMDAxOCAyLjIyODIgMS41NTQzIDMuMDI5Ni40NTUzLjg5ODUuMjQyOS44MzE4LjA5MS4yNTVoLjE1Nzl2LS4xNDU3bC4xMjc1LTEuNzA2LjIzNjgtMi4wOTQ3LjIzMDctMi42OTU3LjA3ODktLjc1ODkuMzc2NC0uOTEwNy43NDY4LS40OTE4LjU4MjguMjc5My40Nzk3LjY4Ni0uMDY2OC40NDMzLS4yODUzIDEuODUxNy0uNTU4NiAyLjkwMjEtLjM2NDMgMS45NDI5aC4yMTI1bC4yNDI5LS4yNDI5Ljk4MzUtMS4zMDUzIDEuNjUxNC0yLjA2NDMuNzI4Ni0uODE5Ni44NS0uOTA0Ni41NDY0LS40MzExaDEuMDMyMWwuNzU5IDEuMTI5My0uMzQgMS4xNjU3LTEuMDYyNSAxLjM0NzgtLjg4MDQgMS4xNDE0LTEuMjYyOCAxLjctLjc4OTMgMS4zNi4wNzI5LjEwOTMuMTg4Mi0uMDE4MyAyLjg1MzUtLjYwNyAxLjU0MjEtLjI3OTQgMS44Mzk2LS4zMTU3LjgzMTguMzg4Ni4wOTEuMzk0Ni0uMzI3OC44MDc1LTEuOTY3LjQ4NTctMi4zMDcyLjQ2MTQtMy40MzY0LjgxMzYtLjA0MjUuMDMwNC4wNDg2LjA2MDcgMS41NDgyLjE0NTcuNjYxOC4wMzY0aDEuNjIxbDMuMDE3NS4yMjQ3Ljc4OTIuNTIyLjQ3MzYuNjM3Ni0uMDc5LjQ4NTctMS4yMTQyLjYxOTMtMS42MzkzLS4zODg2LTMuODI1LS45MTA3LTEuMzExMy0uMzI3OWgtLjE4MjJ2LjEwOTNsMS4wOTI5IDEuMDY4NiAyLjAwMzUgMS44MDkyIDIuNTA3NSAyLjMzMTQuMTI3NS41NzY4LS4zMjE4LjQ1NTQtLjM0LS4wNDg2LTIuMjAzOS0xLjY1NzUtLjg1LS43NDY4LTEuOTI0Ni0xLjYyMWgtLjEyNzV2LjE3bC40NDMyLjY0OTYgMi4zNDM2IDMuNTIxNC4xMjE0IDEuMDgwNy0uMTcuMzUyMS0uNjA3MS4yMTI1LS42Njc5LS4xMjE0LTEuMzcyMS0xLjkyNDZMMTQuMzggMTcuOTU5bC0xLjE0MTQtMS45NDI4LS4xMzk3LjA3OS0uNjc0IDcuMjU1Mi0uMzE1Ni4zNzAzLS43Mjg2LjI3OTMtLjYwNzEtLjQ2MTQtLjMyMTgtLjc0NjguMzIxOC0xLjQ3NTMuMzg4Ni0xLjkyNDYuMzE1Ny0xLjUzLjI4NTMtMS45MDA0LjE3LS42MzE0LS4wMTIxLS4wNDI1LS4xMzk3LjAxODItMS40MzI4IDEuOTY3Mi0yLjE3OTYgMi45NDQ2LTEuNzI0MyAxLjg0NTYtLjQxMjguMTY0LS43MTY0LS4zNzA0LjA2NjctLjY2MTguNDAwOC0uNTg4OSAyLjM4Ni0zLjAzNTcgMS40Mzg5LTEuODgyLjkyOS0xLjA4NjgtLjAwNjItLjE1NzloLS4wNTQ2bC02LjMzODUgNC4xMTY0LTEuMTI5My4xNDU3LS40ODU3LS40NTU0LjA2MDgtLjc0NjcuMjMwNy0uMjQyOSAxLjkwNjQtMS4zMTE0WiIvPjwvc3ZnPg=="},
+{"n":"API 10M Token codex (1Day Warranty)","v":"API 10M Token codex (1Day Warranty)","usd":1.35,"mmk":8100,"thb":48,"w":"1 days warranty","stock":"in stock","c":"AI Chat","logo":"data:image/png;base64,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"},
+{"n":"API 50M Token codex (2Day)","v":"API 50M Token codex (2Day)","usd":2.5,"mmk":14800,"thb":87,"w":"2 days warranty","stock":"in stock","c":"AI Chat","logo":"data:image/png;base64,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"},
+{"n":"Gemini Plus 12M (1 Year)","v":"Gemini PLUS 12M( Need card)12 h hold warranty","usd":0.75,"mmk":4700,"thb":28,"w":"12 hours warranty","stock":"out of stock","c":"AI Chat","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjOEU3NUIyIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+R29vZ2xlIEdlbWluaTwvdGl0bGU+PHBhdGggZD0iTTExLjA0IDE5LjMyUTEyIDIxLjUxIDEyIDI0cTAtMi40OS45My00LjY4Ljk2LTIuMTkgMi41OC0zLjgxdDMuODEtMi41NVEyMS41MSAxMiAyNCAxMnEtMi40OSAwLTQuNjgtLjkzYTEyLjMgMTIuMyAwIDAgMS0zLjgxLTIuNTggMTIuMyAxMi4zIDAgMCAxLTIuNTgtMy44MVExMiAyLjQ5IDEyIDBxMCAyLjQ5LS45NiA0LjY4LS45MyAyLjE5LTIuNTUgMy44MWExMi4zIDEyLjMgMCAwIDEtMy44MSAyLjU4UTIuNDkgMTIgMCAxMnEyLjQ5IDAgNC42OC45NiAyLjE5LjkzIDMuODEgMi41NXQyLjU1IDMuODEiLz48L3N2Zz4="},
+{"n":"Grok Plus 1 Month (5 days warranty)","v":"Grok Plus 1 Month (5 days warranty)","usd":3.35,"mmk":19700,"thb":116,"w":"5 days warranty","stock":"out of stock","c":"AI Chat","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDAwMDAwIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+WDwvdGl0bGU+PHBhdGggZD0iTTE0LjIzNCAxMC4xNjIgMjIuOTc3IDBoLTIuMDcybC03LjU5MSA4LjgyNEw3LjI1MSAwSC4yNThsOS4xNjggMTMuMzQzTC4yNTggMjRIMi4zM2w4LjAxNi05LjMxOEwxNi43NDkgMjRoNi45OTN6bS0yLjgzNyAzLjI5OS0uOTI5LTEuMzI5TDMuMDc2IDEuNTZoMy4xODJsNS45NjUgOC41MzIuOTI5IDEuMzI5IDcuNzU0IDExLjA5aC0zLjE4MnoiLz48L3N2Zz4="},
+{"n":"Manus Pro 1 Year FW","v":"Manus Pro 1 Year FW","usd":49.99,"mmk":290200,"thb":1702,"w":"300 days warranty","stock":"in stock","c":"AI Chat","logo":"data:image/png;base64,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"},
+{"n":"CorelDRAW Technical Suite 2026 – Activation Key","v":"CorelDRAW Technical Suite 2026 – Activation Key","usd":1.2,"mmk":7300,"thb":43,"w":"","stock":"in stock","c":"Design","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDAwMDAwIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q29yZWxEUkFXPC90aXRsZT48cGF0aCBkPSJNMTAuNjUxIDBDMTAuMjY1LjAxOSA5LjQuMjcyIDguNTg0LjY1N2MtLjgxNi4zOS0zLjY5NiAyLjE2MS0zLjc1MiA2LjUzNi4wNzIgNC4xNDUgMy44NDcgMTEuMTkxIDYuMzk3IDEzLjQ1NSAwIDAtNC4xNDEtNi45NTItNC40MzktMTMuMDEzQzYuNDg4IDEuNTc1IDEwLjY1MSAwIDEwLjY1MSAwWm0yLjY3OSAwczQuMTU5IDEuNTc1IDMuODYxIDcuNjM1Yy0uMjk5IDYuMDYxLTQuNDM5IDEzLjAxMy00LjQzOSAxMy4wMTMgMi41NDctMi4yNjQgNi4zMjQtOS4zMSA2LjM5Ni0xMy40NTUtLjA1Ny00LjM3NS0yLjkzNi02LjE0Ni0zLjc1Mi02LjUzNkMxNC41OC4yNzIgMTMuNzE1LjAxOSAxMy4zMyAwWm0tMS4zOC4wMTlhMS4wODggMS4wODggMCAwIDAtLjU1NS4xNDRDOS44NjQuOTkgOC45MDkgMy45ODIgOS4xNzcgOC42NmMuMTg1IDMuMjQyIDEuMDA5IDcuMjkxIDIuNDIyIDExLjk4OGguN2MxLjQxMy00LjY5NyAyLjI0LTguNzQyIDIuNDI1LTExLjk4NC4yNjgtNC42NzctLjY4OC03LjY3NC0yLjIxOS04LjUwMWExLjA4OCAxLjA4OCAwIDAgMC0uNTU1LS4xNDRaTTcuMDE3IDEuMDY2UzIuNTQzIDIuOTA5IDMuNDMxIDguMjI1Yy44ODQgNS4zMiA1LjU4OCAxMC45OTUgNi45ODYgMTIuMi41MDMuNDU3LTUuNzc3LTYuNTQ4LTYuMzg2LTEyLjY5OS0uMjkxLTIuMzIzLjM5LTQuOSAyLjk4Ni02LjY2Wm05Ljk2NiAwYzIuNTk1IDEuNzYgMy4yNzYgNC4zMzcgMi45ODUgNi42Ni0uNjA4IDYuMTUxLTYuODg4IDEzLjE1Ni02LjM4NiAxMi42OTkgMS4zOTgtMS4yMDUgNi4xMDMtNi44OCA2Ljk4Ny0xMi4yLjg4OC01LjMxNi0zLjU4Ni03LjE1OS0zLjU4Ni03LjE1OVptLTYuODE1IDIwLjc4TDEwLjY0NyAyNGgyLjU5OWwuNDg4LTIuMTU0aC0zLjU2NloiLz48L3N2Zz4="},
+{"n":"Framer Pro 12m FW","v":"Framer Pro 12m FW","usd":9.99,"mmk":58200,"thb":342,"w":"full period warranty","stock":"in stock","c":"Design","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDA1NUZGIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+RnJhbWVyPC90aXRsZT48cGF0aCBkPSJNNCAwaDE2djhoLTh6TTQgOGg4bDggOEg0ek00IDE2aDh2OHoiLz48L3N2Zz4="},
+{"n":"Picsart Pro 6 Months","v":"Picsart Pro 6 Months","usd":4.25,"mmk":25000,"thb":147,"w":"1 month warranty","stock":"out of stock","c":"Design","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjQzIwOUMxIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+UGljc2FydDwvdGl0bGU+PHBhdGggZD0iTTExLjk5OSAwaC0uMDEyYy0yLjIxIDAtNC4zLjg2My01Ljg4OCAyLjQzMi0uMTUuMTQ4LS40MjguNDU4LS40MjguNDU4LS4wOTYuMTEtLjE4OC4yMi0uMjc2LjMzNGwtLjAzNi4wNDdhOC42ODMgOC42ODMgMCAwIDAtMS44MzYgNS4wMTZ2MTUuNDFhLjMyLjMyIDAgMCAwIC4wNS4xNy4zMDQuMzA0IDAgMCAwIC4yNTQuMTMzaDIuODgxYS4zMDMuMzAzIDAgMCAwIC4zMDUtLjMwNHYtNy44NDNjMC0uMDU0LjAzNy0uMDguMDUzLS4wODdhLjEuMSAwIDAgMSAuMTA0LjAwOCA4LjI5MyA4LjI5MyAwIDAgMCA0LjgxNSAxLjUyNWMxLjMyIDAgMi41NDctLjMwNSAzLjY4LS44NiAyLjg0Ny0xLjM5MiA0LjgxMi00LjM1NiA0LjgxMi03Ljc5MyAwLTQuNzgtMy43OTYtOC42NDUtOC40NzgtOC42NDV6bS0uMDEzIDEzLjk5NGMtMi44NDEgMC01LjE1Mi0yLjM5Ni01LjE1Mi01LjM0IDAtMi45NDYgMi4zMS01LjM0MiA1LjE1Mi01LjM0MiAyLjg0MSAwIDUuMTUyIDIuMzk2IDUuMTUyIDUuMzQxIDAgMi45NDUtMi4zMSA1LjM0MS01LjE1MiA1LjM0MXoiLz48L3N2Zz4="},
+{"n":"TechSmith Camtasia Studio 8 – Lifetime License","v":"TechSmith Camtasia Studio 8 – Lifetime License","usd":1.0,"mmk":6100,"thb":36,"w":"","stock":"in stock","c":"Image/Video","logo":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAFVBMVEVHcExYWVtYWVtYWVtYWVtYWVtYWVsXqlvxAAAABnRSTlMAV9nslQ70v5jFAAAC0ElEQVR4nMXb2XbDMAgEUMVN/f+f3Fpd4tgCBgQjHrscLmM1dhS1tVM9PnZ2ba2tFVwAfMEVQBfcAO2xGkDOYADgCkYAqmAIYArGAOJKFAC8DCQATbC1x1rB1j7WCra2ywISQBEQMjgASwUdsFLwA1go+AWsW4l/gGUZ/ANEwWdtBi/AogxOgDWCM2DJSnwDrMjgHbAggwuAn8EVQBfcAGzBHUAWDAD7xnxNHAH2nZjBGEC8CmMAUSAAeAIJQLs7iwBWBjKAJFAAHIEGoAhUAOPurAMIGRgA8b6QJrAA5fcFG1CcgQ0oXokAoHYlIoBSAQSoFGCAQgEIqFuJKKAsAxigPKFMCXBAUQYOQI3AAyhZiS5ARQY+QEEGTkB+Bl5AusANyBb4AcmCACD3XVsEID6kRTIIAOT+EUHiIowJ3ABt/ogg7YXoJSgFWPP7M0i6GcUFLgAyv1fgAaD9XYKMR7KRoACAz+/KYP6xfFIw+8bk8zl5bwQB4gb6c/buPPnm9Kl9E1qJEECZX+UhGUxtUDytHwAEAMCYv1dcEN+kOvefyMAEyH9/0I+ZKzG6UXnpH88gulV77R/eP9AB8Py9QhmoAF//2FWIfGAh9I+tRAXgnF8XiBkEPrSS+0cyEAGB+Xt5M5AA4vOP0d99FZwf3VrzH+W7CmNANH8VP85gCAitP/vXh/sHrgMMWP/dtRIHgPn+nquAH2Jx9N8dGdwACfNrY9wE8EEmX3/8NfECSJq/F5YBeJgt0B+8CtBxvsj8RyGCMyAzf3WgswA50hntD63EFyB9/l5mBvax3qn+9lWwDjbPzX+UIfgF1OTfy8jAONw+399aiR1QOH8vLQP1HxyS+qtX4RtQPf9RsmBrjP5KBuK/+aT21wTC15P7+zc6s/s7Benz93IISvrjGdTMjwvK+qOCuv6QoHD+XqaguL+VQfX8R2kCRn81g8dGqTfBFxOhFUOg9B5cAAAAAElFTkSuQmCC"},
+{"n":"CapCut Pro 1M","v":"Capcut pro 1M  (Full warranty)","usd":1.18,"mmk":7100,"thb":42,"w":"full period warranty","stock":"out of stock","c":"Image/Video","logo":"data:image/png;base64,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"},
+{"n":"🔥 Higgsfield pro 1 year FW","v":"🔥 Higgsfield pro 1 year FW","usd":129.99,"mmk":754200,"thb":4422,"w":"full period warranty","stock":"in stock","c":"Image/Video","logo":"data:image/png;base64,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"},
+{"n":"VEO 3 ULTRA—45K Credits (25D W)","v":"VEO 3 ULTRA—45K Credits (25D W)","usd":2.35,"mmk":13900,"thb":82,"w":"25 days warranty","stock":"in stock","c":"Image/Video","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNDI4NUY0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+R29vZ2xlPC90aXRsZT48cGF0aCBkPSJNMTIuNDggMTAuOTJ2My4yOGg3Ljg0Yy0uMjQgMS44NC0uODUzIDMuMTg3LTEuNzg3IDQuMTMzLTEuMTQ3IDEuMTQ3LTIuOTMzIDIuNC02LjA1MyAyLjQtNC44MjcgMC04LjYtMy44OTMtOC42LTguNzJzMy43NzMtOC43MiA4LjYtOC43MmMyLjYgMCA0LjUwNyAxLjAyNyA1LjkwNyAyLjM0N2wyLjMwNy0yLjMwN0MxOC43NDcgMS40NCAxNi4xMzMgMCAxMi40OCAwIDUuODY3IDAgLjMwNyA1LjM4Ny4zMDcgMTJzNS41NiAxMiAxMi4xNzMgMTJjMy41NzMgMCA2LjI2Ny0xLjE3MyA4LjM3My0zLjM2IDIuMTYtMi4xNiAyLjg0LTUuMjEzIDIuODQtNy42NjcgMC0uNzYtLjA1My0xLjQ2Ny0uMTczLTIuMDUzSDEyLjQ4eiIvPjwvc3ZnPg=="},
+{"n":"VEO 3 ULTRA 30D— UNLIMITED CREDIT (25D W)","v":"VEO 3 ULTRA 30D— UNLIMITED CREDIT (25D W)","usd":4.19,"mmk":24600,"thb":144,"w":"25 days warranty","stock":"in stock","c":"Image/Video","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNDI4NUY0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+R29vZ2xlPC90aXRsZT48cGF0aCBkPSJNMTIuNDggMTAuOTJ2My4yOGg3Ljg0Yy0uMjQgMS44NC0uODUzIDMuMTg3LTEuNzg3IDQuMTMzLTEuMTQ3IDEuMTQ3LTIuOTMzIDIuNC02LjA1MyAyLjQtNC44MjcgMC04LjYtMy44OTMtOC42LTguNzJzMy43NzMtOC43MiA4LjYtOC43MmMyLjYgMCA0LjUwNyAxLjAyNyA1LjkwNyAyLjM0N2wyLjMwNy0yLjMwN0MxOC43NDcgMS40NCAxNi4xMzMgMCAxMi40OCAwIDUuODY3IDAgLjMwNyA1LjM4Ny4zMDcgMTJzNS41NiAxMiAxMi4xNzMgMTJjMy41NzMgMCA2LjI2Ny0xLjE3MyA4LjM3My0zLjM2IDIuMTYtMi4xNiAyLjg0LTUuMjEzIDIuODQtNy42NjcgMC0uNzYtLjA1My0xLjQ2Ny0uMTczLTIuMDUzSDEyLjQ4eiIvPjwvc3ZnPg=="},
+{"n":"🎓 Coursera Premium 12M","v":"🎓 Coursera Premium 12M","usd":2.5,"mmk":14800,"thb":87,"w":"","stock":"out of stock","c":"Learning","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDA1NkQyIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q291cnNlcmE8L3RpdGxlPjxwYXRoIGQ9Ik0xMS4zNzQgMjMuOTc3Yy00LjE4My0uMjEtOC4wMDYtMi42MjYtOS45NTktNi4zNDctMi4wOTctMy44NTgtMS44NzEtOC44NjQuNzMyLTEyLjQ1NEM0Ljc0OCAxLjMzOCA5LjQ5Ny0uNjk4IDE0LjI4MS4yM2M0LjU4My44NTcgOC4zNTEgNC40OTQgOS4zNTggOC45MTEgMS4xMjIgNC4zNDQtLjQyMyA5LjE3My0zLjkyNSAxMi4wNC0yLjI4OSAxLjk1My01LjI5NSAyLjk1Ni04LjM0IDIuNzk3em03LjcwNS04LjA1YTU4OC43MzcgNTg4LjczNyAwIDAgMC0zLjE3MS0xLjg4N2MtLjkwMyAxLjQ4My0yLjg4NSAyLjI0OC00LjU3IDEuNjY1LTIuMDI0LS42MzktMy4zOTQtMi45ODctMi40ODgtNS4xMzQuODAxLTIuMDA5IDIuNzktMi43MDcgNC4zNTctMi40NjRhNC4xOSA0LjE5IDAgMCAxIDIuNjIzIDEuNjY5YzEuMDc3LS42MzEgMi4xMjgtMS4yMTggMy4xNzMtMS44NTUtMi4wMy0zLjExOC02LjE1MS00LjI5NC05LjY1Ni0yLjc1NC0zLjEzIDEuNDIzLTQuODkgNC42OC00LjM4OCA3LjkxOS41NCAzLjU5OCAzLjczIDYuNDg2IDcuNzE2IDYuNDA0YTcuNjY0IDcuNjY0IDAgMCAwIDYuNDA0LTMuNTYzeiIvPjwvc3ZnPg=="},
+{"n":"ElevenReader Ultra 12 Months","v":"ElevenReader Ultra 12 Months","usd":1.5,"mmk":9000,"thb":53,"w":"","stock":"out of stock","c":"Learning","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDAwMDAwIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+RWxldmVuTGFiczwvdGl0bGU+PHBhdGggZD0iTTQuNjAzNSAwdjI0aDQuOTMxN1Ywem05Ljg2MTMgMHYyNGg0LjkzMTdWMHoiLz48L3N2Zz4="},
+{"n":"readwise 1 Year","v":"readwise 1 Year","usd":4.0,"mmk":23500,"thb":138,"w":"full period warranty","stock":"in stock","c":"Learning","logo":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAC90lEQVRYhe1XTUwTQRT+drfU7rYFAi3hpwoSoSFykgRCSOQiAgY4KcSgwXASQ4iUhIMGFAlEIj8h3kw4UCXhAGoNXNADVy8mgBwIIgksJPyUtNIubMJ2PICN29ptaaG9+JI5zJu33/ftzJuZNxQACIJw0cMwvQBuAUjC+doegGlakp5wHMdTJ+RfAaSdM7GvbdKSVES5RPEtgHtRJv9jVsolinac/7QHMjvlEkUSI3IAAB1LcgBQKQ06HQ4QEniCGIaBPj4+IgGKS3ApPR17drsyAEWB02rBcRyMRiNu19biQWMjUlJSQlPgEkUSqH1fWiLPu7sJgFM1nV5PxicmAuL+3YImocfjQZJej6OjI8Ufud/QgHdWq3fJtFotvi0sICMjQ/G7oElI0zQ0LKsYc6euDi96emT54na78WFyMhi8chKGYjfKyvBmZAQURYFhGEiS5B37ubIS9PuItuG1ggKMjY8jLi4OKpUKJpPp1BhhC7iSk4P3Nhu0Op3Xl5omv07y8vKC4oR0EqYaDHDt73v7ScnJeNTcDH59HfNzc9je2oLD6ZTFJCQmYn5xEckGw9kLiE9IwAW1GsBxsgmCIIs3Go0YHRvD9dLSYNDhJeEvp/Of/uKSEjxsakJ5RQV0en1IWGHlQGdXF3YcDmRlZcn8O9vbqKqpCZk8bAEAwLIsXvb3y3w/lpfxenj4VDgRbcOq6mpUVFbKfH29vVhdXY2OAAB4NTgIjUbj7R8cHMDS0hI9AZezs/HYYpH5Ps/M4JPNdnYCfGsC335bezsyMzNlvnaLBW6XK3IBe3a7H9AGz8v6LMuib2BA5uN5Hm2trYoFDQDleuBpZye5mp/vd9+r1Wpyt76efJmdlcXfLC/3iy0qLiYfp6YCcigeROtra8g1m5FrNvuNHR4ewu5TLfUPDeFZR4dfrFJV9b8qpnH8VouNEbJLA5iOmQCKmqYEQTCdPE7To0y/SUtSIc1xHE9LUhEAKwDlR8BZGCG7AEZpSSrkOG7jN+pynswS9PLkAAAAAElFTkSuQmCC"},
+{"n":"ᴄʀᴜɴᴄʜʏʀᴏʟʟ 1 ᴍᴏɴᴛʜ Link","v":"ᴄʀᴜɴᴄʜʏʀᴏʟʟ 1 ᴍᴏɴᴛʜ Link","usd":0.29,"mmk":2000,"thb":12,"w":"","stock":"in stock","c":"Streaming","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRkY1RTAwIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q3J1bmNoeXJvbGw8L3RpdGxlPjxwYXRoIGQ9Ik0yLjkwOSAxMy40MzZDMi45MTQgNy42MSA3LjY0MiAyLjg5MyAxMy40NjggMi44OThjNS41NzYuMDA1IDEwLjEzNyA0LjMzOSAxMC41MSA5LjgxOXEuMDIxLS4zNTEuMDIyLS43MDZDMjQuMDA3IDUuMzg1IDE4LjY0LjAwNiAxMi4wMTIgMFMuMDA3IDUuMzYgMCAxMS45ODggNS4zNiAyMy45OTQgMTEuOTg4IDI0cS40MTIgMCAuODE1LS4wMjdjLTUuNTI2LS4zMzgtOS45LTQuOTI4LTkuODk0LTEwLjUzOFptMTYuMjg0LjE1NWE0LjEgNC4xIDAgMCAxLTQuMDk1LTQuMTAzIDQuMSA0LjEgMCAwIDEgMi43MTItMy44NTUgOC45NSA4Ljk1IDAgMCAwLTQuMTg3LTEuMDM3IDkuMDA3IDkuMDA3IDAgMSAwIDguOTk3IDkuMDE2cS0uMDAxLS44NDctLjE1LTEuNjUxYTQuMSA0LjEgMCAwIDEtMy4yNzggMS42M1oiLz48L3N2Zz4="},
+{"n":"Spotify Premium 3M","v":"Spotify Premium 3M Account","usd":1.79,"mmk":10700,"thb":63,"w":"No Warranty","stock":"out of stock","c":"Streaming","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMUVENzYwIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+U3BvdGlmeTwvdGl0bGU+PHBhdGggZD0iTTEyIDBDNS40IDAgMCA1LjQgMCAxMnM1LjQgMTIgMTIgMTIgMTItNS40IDEyLTEyUzE4LjY2IDAgMTIgMHptNS41MjEgMTcuMzRjLS4yNC4zNTktLjY2LjQ4LTEuMDIxLjI0LTIuODItMS43NC02LjM2LTIuMTAxLTEwLjU2MS0xLjE0MS0uNDE4LjEyMi0uNzc5LS4xNzktLjg5OS0uNTM5LS4xMi0uNDIxLjE4LS43OC41NC0uOSA0LjU2LTEuMDIxIDguNTItLjYgMTEuNjQgMS4zMi40Mi4xOC40NzkuNjU5LjMwMSAxLjAyem0xLjQ0LTMuM2MtLjMwMS40Mi0uODQxLjYtMS4yNjIuMy0zLjIzOS0xLjk4LTguMTU5LTIuNTgtMTEuOTM5LTEuMzgtLjQ3OS4xMi0xLjAyLS4xMi0xLjE0LS42LS4xMi0uNDguMTItMS4wMjEuNi0xLjE0MUM5LjYgOS45IDE1IDEwLjU2MSAxOC43MiAxMi44NGMuMzYxLjE4MS41NC43OC4yNDEgMS4yem0uMTItMy4zNkMxNS4yNCA4LjQgOC44MiA4LjE2IDUuMTYgOS4zMDFjLS42LjE3OS0xLjItLjE4MS0xLjM4LS43MjEtLjE4LS42MDEuMTgtMS4yLjcyLTEuMzgxIDQuMjYtMS4yNiAxMS4yOC0xLjAyIDE1LjcyMSAxLjYyMS41MzkuMy43MTkgMS4wMi40MTkgMS41Ni0uMjk5LjQyMS0xLjAyLjU5OS0xLjU1OS4zeiIvPjwvc3ZnPg=="},
+{"n":"YouTube Premium Lite 3 Months","v":"YouTube Premium Lite 3 Months","usd":1.95,"mmk":11600,"thb":68,"w":"","stock":"out of stock","c":"Streaming","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRkYwMDAwIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+WW91VHViZTwvdGl0bGU+PHBhdGggZD0iTTIzLjQ5OCA2LjE4NmEzLjAxNiAzLjAxNiAwIDAgMC0yLjEyMi0yLjEzNkMxOS41MDUgMy41NDUgMTIgMy41NDUgMTIgMy41NDVzLTcuNTA1IDAtOS4zNzcuNTA1QTMuMDE3IDMuMDE3IDAgMCAwIC41MDIgNi4xODZDMCA4LjA3IDAgMTIgMCAxMnMwIDMuOTMuNTAyIDUuODE0YTMuMDE2IDMuMDE2IDAgMCAwIDIuMTIyIDIuMTM2YzEuODcxLjUwNSA5LjM3Ni41MDUgOS4zNzYuNTA1czcuNTA1IDAgOS4zNzctLjUwNWEzLjAxNSAzLjAxNSAwIDAgMCAyLjEyMi0yLjEzNkMyNCAxNS45MyAyNCAxMiAyNCAxMnMwLTMuOTMtLjUwMi01LjgxNHpNOS41NDUgMTUuNTY4VjguNDMyTDE1LjgxOCAxMmwtNi4yNzMgMy41Njh6Ii8+PC9zdmc+"},
+{"n":"Adobe Acrobat Pro DC 2022 – Lifetime License","v":"Adobe Acrobat Pro DC 2022 – Lifetime License","usd":1.0,"mmk":6100,"thb":36,"w":"","stock":"in stock","c":"Tools","logo":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAALVBMVEVHcEzrDwDrDwDsDwDrEAD////rAADzgX3+7ezrCgD70M3wU0v3qabuNCvyaWNSJ20wAAAABHRSTlMAN8uHyWWNiQAAA6ZJREFUeJztm9uaqyAMhWtVKnbs+z/uFJ16aBbkMJ/kxnW52y0/yYIg09xuRzVNe+9O071tmltJp46+MuSHP330P4YMQltn+KTWcfqLaBCamsMnNc7jd/GQhorp39R4zv+LoKr/Nt1dE5DUuiYgqfFMQNLdOQBLCNwckNTW3oK/9d6SXTOQcuCagZQD1wykdeAO4Dt+110AF8AFcAFcAEaAAFQTIPz0RD82AiPAQAH6EKsBhBcYv3+YQmABiGFEAGNnCYEFIDxRBvr+ZQmBCQBY0GxDA0DscAD6fjLkwAAQHpnxTTa0AEALJg1RHwI9QHjlMmCyoQEgY8Ekw0pUA8QpH4B+eKpDoAbIWzBJvxL1AIUAvEOgLghagPAsjW+woRoguwYXjdqVqATIlYEtB1ob6gBiaQ0u0tpQC8AE4B0C5VagA8AnkaOUNlQCEAvSiIy6lagCABak29KgC4EOgFhwmKgrdTbUAIAy8ANcMUwaAg0AKAPPMNGdSXUuUQGQscaAqvNwEgAoA++5hon8a6/ZDeUA4G1gSKdQUB3GUwDAGpz9jmyoCIECgFhwWfHIhoqVqAAgAfjb86ANxbuhGABbcPmE7sfyHMgBaKA/0/yXDaUAOQvOn/3HhmIAmuit6IBTgtiGQoBAy8DuJQTZUPqiKgWgUd7NEb2tSYuyFID6bHf0itFuQxkA2PAPA6DXJaENZQCRJvnwfHRYFdpQBIAseDQZsqEsBDIAGuGv+aE3Ntm5RAYACvHx6bGjNpSdSyQAkbHg/B1gQ9HZUAIAEkzyi+4tRCtRAACeDaJrtaEAgLfg/C2jDXkAcOJBU0MXyKOgIAgA6NRgco27oQCAzuyF/lKCDkYCG7IA8Nx/0PpNcHnBr0QeADx22GuNM7o84AsCBxDBoTsXZ1CReBtyAII7kfVSBtmQPZewAGwAtuUOiiZvQwYAWZBoS7TBhhwAey3X70ojygFnwzJA8Wp80ycHMdKvc/clZYDy1fiqbR2AgDEFgUmBwIJJnwvi2AG68s1lEYC7GqezRIumXBDKABILzrNcAdQ2LAEILdjv6jO6rSj/ObEAILgaX/Uo2bAYghIAXwZWrU4DB9hyQSgCPOTawgY+NAK8HybX9r/Ah0YP1NEFcAFcABeAP4D7L6vdf9zu/vN+9wYH9xYP/yYX9zYf/0Yn91Yv/2Y3/3Y/H4JD06dDy+dX02l1I9K2W+e237pBQI3PFYOQa/2+uTe/zwhnMtxB+/8vRR0Nh++wWxUAAAAASUVORK5CYII="},
+{"n":"Airtable 12m","v":"Airtable 12m","usd":3.99,"mmk":23400,"thb":138,"w":"","stock":"in stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMThCRkZGIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+QWlydGFibGU8L3RpdGxlPjxwYXRoIGQ9Ik0xMS45OTIgMS45NjZjLS40MzQgMC0uODcuMDg2LTEuMjguMjU3TDEuNzc5IDUuOTE3Yy0uNTAzLjIwOC0uNDkuOTA4LjAxMiAxLjExNmw4Ljk4MiAzLjU1OGEzLjI2NiAzLjI2NiAwIDAgMCAyLjQ1NCAwbDguOTgyLTMuNTU4Yy41MDMtLjE5Ni41MDMtLjkwOC4wMTItMS4xMTZsLTguOTU3LTMuNjk0YTMuMjU1IDMuMjU1IDAgMCAwLTEuMjcyLS4yNTd6TTIzLjQgOC4wNTZhLjU4OS41ODkgMCAwIDAtLjIyMi4wNDVsLTEwLjAxMiAzLjg3N2EuNjEyLjYxMiAwIDAgMC0uMzguNTY0djguODk2YS42LjYgMCAwIDAgLjgyMS41NTJMMjMuNjIgMTguMWEuNTgzLjU4MyAwIDAgMCAuMzgtLjU1MVY4LjY1M2EuNi42IDAgMCAwLS42LS41OTZ6TS42NzYgOC4wOTVhLjY0NC42NDQgMCAwIDAtLjQ4LjE5Qy4wODYgOC4zOTYgMCA4LjUzIDAgOC42OXY4LjM1NWMwIC40NDIuNTE1LjczNy45MDguNTRsNi4yNy0zLjAwNi4zMDctLjE0NyAyLjk2OS0xLjQzNmMuNDY2LS4yMi40My0uOTA4LS4wNjEtMS4wOTJMLjg4MyA4LjEzOGEuNTcuNTcgMCAwIDAtLjIwNy0uMDQ0eiIvPjwvc3ZnPg=="},
+{"n":"Express Vpn 1M","v":"Express Vpn 1M","usd":1.0,"mmk":6100,"thb":36,"w":"25 days warranty","stock":"out of stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjREEzOTQwIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+RXhwcmVzc1ZQTjwvdGl0bGU+PHBhdGggZD0iTTExLjcwNSAyLjM0OWE0Ljg3NCA0Ljg3NCAwIDAwLTQuMzkgMi43OTdMNi4wMzMgNy44OTNoMTQuNjA2Yy40MSAwIC42OTIuMzA4LjY5Mi42NjggMCAuMzU5LS4yODIuNjY2LS42OTIuNjY2SDIuNTkyTDAgMTQuNzcyaDIuODI0Yy0uNzk2IDEuNzItMS4wMDIgMi41NjctMS4wMDIgMy4yNiAwIDIuMTA1IDEuNzIgMy42MiA0LjQxNiAzLjYyaDguMjM5YzEuNzcxIDAgMy4zMzctMS40MTIgMy4zMzctMy4wMyAwLTEuNDExLTEuMjA2LTIuNTE1LTIuNzcyLTIuNTE1SDUuNTk2Yy0uODczIDAtMS4yODQtLjU5LS45MjQtMS4zMzVoMTEuODU5YzQuMDA0IDAgNy40NjktMy4wMjkgNy40NjktNi44MDIgMC0zLjE4My0yLjYxOC01LjYyMS02LjE2LTUuNjIxeiIvPjwvc3ZnPg=="},
+{"n":"Gamma AI - Plus 1M (W25D)","v":"Gamma AI - Plus 1M (W25D)","usd":7.77,"mmk":45400,"thb":266,"w":"25 days warranty","stock":"in stock","c":"Tools","logo":"data:image/png;base64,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"},
+{"n":"JetBrains Edu 12M","v":"JetBrains Edu  1 year","usd":2.5,"mmk":14800,"thb":87,"w":"full period warranty","stock":"in stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDAwMDAwIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+SmV0QnJhaW5zPC90aXRsZT48cGF0aCBkPSJNMi4zNDUgMjMuOTk3QTIuMzQ3IDIuMzQ3IDAgMCAxIDAgMjEuNjUyVjEwLjk4OEMwIDkuNjY1LjUzNSA4LjM3IDEuNDczIDcuNDMzbDUuOTY1LTUuOTYxQTUuMDEgNS4wMSAwIDAgMSAxMC45ODkgMGgxMC42NjZBMi4zNDcgMi4zNDcgMCAwIDEgMjQgMi4zNDV2MTAuNjY0YTUuMDU2IDUuMDU2IDAgMCAxLTEuNDczIDMuNTU0bC01Ljk2NSA1Ljk2NUE1LjAxNyA1LjAxNyAwIDAgMSAxMy4wMDcgMjR2LS4wMDNIMi4zNDVabTguOTY5LTYuODU0SDUuNDg2djEuMzcxaDUuODI4di0xLjM3MVpNMy45NjMgNi41MTRoMTMuNTIzdjEzLjUxOWw0LjI1Ny00LjI1N2EzLjkzNiAzLjkzNiAwIDAgMCAxLjE0Ni0yLjc2N1YyLjM0NWMwLS42NzgtLjU1Mi0xLjIzNC0xLjIzNC0xLjIzNEgxMC45ODlhMy44OTcgMy44OTcgMCAwIDAtMi43NjcgMS4xNDVMMy45NjMgNi41MTRabS0uMTkyLjE5MkwyLjI1NiA4LjIyYTMuOTQ0IDMuOTQ0IDAgMCAwLTEuMTQ1IDIuNzY4djEwLjY2NGMwIC42NzguNTUyIDEuMjM0IDEuMjM0IDEuMjM0aDEwLjY2NmEzLjkgMy45IDAgMCAwIDIuNzY3LTEuMTQ2bDEuNTEyLTEuNTExSDMuNzcxVjYuNzA2WiIvPjwvc3ZnPg=="},
+{"n":"Linear business 1 year FW","v":"Linear business 1 year FW","usd":14.0,"mmk":81500,"thb":478,"w":"full period warranty","stock":"in stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNUU2QUQyIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+TGluZWFyPC90aXRsZT48cGF0aCBkPSJNMi44ODYgNC4xOEExMS45ODIgMTEuOTgyIDAgMCAxIDExLjk5IDBDMTguNjI0IDAgMjQgNS4zNzYgMjQgMTIuMDA5YzAgMy42NC0xLjYyIDYuOTAzLTQuMTggOS4xMDVMMi44ODcgNC4xOFpNMS44MTcgNS42MjZsMTYuNTU2IDE2LjU1NmMtLjUyNC4zMy0xLjA3NS42Mi0xLjY1Ljg2NkwuOTUxIDcuMjc3Yy4yNDctLjU3NS41MzctMS4xMjYuODY2LTEuNjVaTS4zMjIgOS4xNjNsMTQuNTE1IDE0LjUxNWMtLjcxLjE3Mi0xLjQ0My4yODItMi4xOTUuMzIyTDAgMTEuMzU4YTEyIDEyIDAgMCAxIC4zMjItMi4xOTVabS0uMTcgNC44NjIgOS44MjMgOS44MjRhMTIuMDIgMTIuMDIgMCAwIDEtOS44MjQtOS44MjRaIi8+PC9zdmc+"},
+{"n":"Microsoft Office 365 E3","v":"Microsoft Office 365 E3","usd":0.5,"mmk":3200,"thb":19,"w":"","stock":"in stock","c":"Tools","logo":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAABcUlEQVR4nO3YMQ1CQRBAwTsEkGABRQjAC2YQQAtisECCgcPAr/nFmym32mxetfN7Oa8Rc3y859b89hq5Wxz2XoB9CSBOAHECiBNAnADiBBAngDgBxAkgTgBxAogTQJwA4gQQJ4A4AcQJIE4AcQKIE0CcAOIEECeAOAHECSBOAHECiBNAnADiBBAngDgBxAkgTgBxAogTQJwA4gQQJ4A4AcQJIE4AcQKIE0CcAOIEECeAOAHECSBOAHECiBNAnADiBBAngDgBxAkgTgBxAgAAAEiZ4/5Zey/xd9fT3Bqv58jdwh8gTgBxAogTQJwA4gQQJ4A4AcQJIE4AcQKIE0CcAOIEECeAOAHECSBOAHECiBNAnADiBBAngDgBxAkgTgBxAogTQJwA4gQQJ4A4AcQJIE4AcQKIE0CcAOIEECeAOAHECSBOAHECiBNAnADiBBAngDgBxAkgTgBxAogTQJwA4gQQJ4A4AcQJIE4AcQKIE0DcD7bzDOLQOL8WAAAAAElFTkSuQmCC"},
+{"n":"Nord Vpn 30 Day account","v":"Nord Vpn 30 Day account","usd":1.3,"mmk":7800,"thb":46,"w":"30 days warranty","stock":"out of stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNDY4N0ZGIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Tm9yZFZQTjwvdGl0bGU+PHBhdGggZD0iTTIuMjgzOCAyMS41NDE0QTExLjk4NjYgMTEuOTg2NiAwIDAxMCAxNC40ODMyQzAgNy44NDE4IDUuMzcyNyAyLjQ1ODYgMTIgMi40NTg2YzYuNjI3OSAwIDEyIDUuMzgzMiAxMiAxMi4wMjQ2YTExLjk4NTMgMTEuOTg1MyAwIDAxLTIuMjgzOCA3LjA1ODJsLTUuNzYzNi05LjM3ODMtLjU1NjUuOTQxOS41NjQ1IDIuNjE4NkwxMiA4LjkzMzhsLTIuNDUgNC4xNDQ3LjU3MDcgMi42NDUxLTIuMDc2NC0zLjU1NTUtNS43NjA1IDkuMzczM3oiLz48L3N2Zz4="},
+{"n":"Notion Business 3 Months","v":"Notion Business 3 Months","usd":0.7,"mmk":4400,"thb":26,"w":"48 hours warranty","stock":"out of stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDAwMDAwIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Tm90aW9uPC90aXRsZT48cGF0aCBkPSJNNC40NTkgNC4yMDhjLjc0Ni42MDYgMS4wMjYuNTYgMi40MjguNDY2bDEzLjIxNS0uNzkzYy4yOCAwIC4wNDctLjI4LS4wNDYtLjMyNkwxNy44NiAxLjk2OGMtLjQyLS4zMjYtLjk4MS0uNy0yLjA1NS0uNjA3TDMuMDEgMi4yOTVjLS40NjYuMDQ2LS41Ni4yOC0uMzc0LjQ2NnptLjc5MyAzLjA4djEzLjkwNGMwIC43NDcuMzczIDEuMDI3IDEuMjE0Ljk4bDE0LjUyMy0uODRjLjg0MS0uMDQ2LjkzNS0uNTYuOTM1LTEuMTY3VjYuMzU0YzAtLjYwNi0uMjMzLS45MzMtLjc0OC0uODg3bC0xNS4xNzcuODg3Yy0uNTYuMDQ3LS43NDcuMzI3LS43NDcuOTMzem0xNC4zMzcuNzQ1Yy4wOTMuNDIgMCAuODQtLjQyLjg4OGwtLjcuMTR2MTAuMjY0Yy0uNjA4LjMyNy0xLjE2OC41MTQtMS42MzUuNTE0LS43NDggMC0uOTM1LS4yMzQtMS40OTUtLjkzM2wtNC41NzctNy4xODZ2Ni45NTJMMTIuMjEgMTlzMCAuODQtMS4xNjguODRsLTMuMjIyLjE4NmMtLjA5My0uMTg2IDAtLjY1My4zMjctLjc0NmwuODQtLjIzM1Y5Ljg1NEw3LjgyMiA5Ljc2Yy0uMDk0LS40Mi4xNC0xLjAyNi43OTMtMS4wNzNsMy40NTYtLjIzMyA0Ljc2NCA3LjI3OXYtNi40NGwtMS4yMTUtLjEzOWMtLjA5My0uNTE0LjI4LS44ODcuNzQ3LS45MzN6TTEuOTM2IDEuMDM1bDEzLjMxLS45OGMxLjYzNC0uMTQgMi4wNTUtLjA0NyAzLjA4Mi43bDQuMjQ5IDIuOTg2Yy43LjUxMy45MzQuNjUzLjkzNCAxLjIxM3YxNi4zNzhjMCAxLjAyNi0uMzczIDEuNjM0LTEuNjggMS43MjZsLTE1LjQ1OC45MzRjLS45OC4wNDctMS40NDgtLjA5My0xLjk2Mi0uNzQ3bC0zLjEyOS00LjA2Yy0uNTYtLjc0Ny0uNzkzLTEuMzA2LS43OTMtMS45NlYyLjY2N2MwLS44MzkuMzc0LTEuNTQgMS40NDctMS42MzJ6Ii8+PC9zdmc+"},
+{"n":"Proton Vpn 1M","v":"Proton Vpn 1M","usd":1.2,"mmk":7300,"thb":43,"w":"25 days warranty","stock":"in stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNjZERUIxIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+UHJvdG9uIFZQTjwvdGl0bGU+PHBhdGggZD0ibTEwLjE3NiAyMC4wNTguODU4LTEuMjggNi41MTMtOS44MzhjLjU3LS44Ni4wMjYtMi4wMTQtMS4wMDUtMi4xMzFMLjM3OCA0Ljk1bDguMzczIDE1LjA1NWEuODQuODQgMCAwIDAgMS40MjQuMDUyaC4wMDF6TTIzLjU4NiA3LjE0bC05LjY2MiAxNC42MWMtMS4wMzYgMS41NjctMy4zOCAxLjQ3OC00LjI5My0uMTYybC0uMDkzLS4xNjhjLjMtLjAxLjU5NC0uMDg2Ljg1NS0uMjM1YTEuODUgMS44NSAwIDAgMCAuNjEyLS41N2wuODYtMS4yOCA2LjUxNi05Ljg0NGMuNDYtLjY5NC41MjUtMS41Ni4xNzMtMi4zMTRhMi4zNzUgMi4zNzUgMCAwIDAtMS44OTktMS4zNjRMLjQ5MyAzLjk1NmwtLjQ3Ni0uMDU0Qy0uMTYzIDIuMzkyIDEuMTAxLjk1IDIuNzg0IDEuMTQzbDE4Ljk5MSAyLjE2YzEuODU2LjIxIDIuODM1IDIuMjg5IDEuODEyIDMuODM4eiIvPjwvc3ZnPg=="},
+{"n":"Replit Core 12m FW","v":"Replit Core 12m FW","usd":29.99,"mmk":174200,"thb":1022,"w":"full period warranty","stock":"in stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRjI2MjA3IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+UmVwbGl0PC90aXRsZT48cGF0aCBkPSJNMiAxLjVBMS41IDEuNSAwIDAgMSAzLjUgMGg3QTEuNSAxLjUgMCAwIDEgMTIgMS41VjhIMy41QTEuNSAxLjUgMCAwIDEgMiA2LjVaTTEyIDhoOC41QTEuNSAxLjUgMCAwIDEgMjIgOS41djVhMS41IDEuNSAwIDAgMS0xLjUgMS41SDEyWk0yIDE3LjVBMS41IDEuNSAwIDAgMSAzLjUgMTZIMTJ2Ni41YTEuNSAxLjUgMCAwIDEtMS41IDEuNWgtN0ExLjUgMS41IDAgMCAxIDIgMjIuNVoiLz48L3N2Zz4="},
+{"n":"Zoom - Zoom Pro 1M (W25D) Ready Account","v":"Zoom - Zoom Pro 1M (W25D) Ready Account","usd":2.81,"mmk":16600,"thb":98,"w":"25 days warranty","stock":"in stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMEI1Q0ZGIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Wm9vbTwvdGl0bGU+PHBhdGggZD0iTTUuMDMzIDE0LjY0OUguNzQzYS43NC43NCAwIDAgMS0uNjg2LS40NTguNzQuNzQgMCAwIDEgLjE2LS44MDhMMy4xOSAxMC40MUgxLjA2QTEuMDYgMS4wNiAwIDAgMSAwIDkuMzVoMy45NTdjLjMwMSAwIC41Ny4xOC42ODYuNDU4YS43NC43NCAwIDAgMS0uMTYxLjgwOEwxLjUxIDEzLjU5aDIuNDY0Yy41ODUgMCAxLjA2LjQ3NSAxLjA2IDEuMDZ6TTI0IDExLjMzOGMwLTEuMTQtLjkyNy0yLjA2Ni0yLjA2Ni0yLjA2Ni0uNjEgMC0xLjE1OC4yNjUtMS41MzcuNjg2YTIuMDYxIDIuMDYxIDAgMCAwLTEuNTM2LS42ODZjLTEuMTQgMC0yLjA2Ni45MjYtMi4wNjYgMi4wNjZ2My4zMTFhMS4wNiAxLjA2IDAgMCAwIDEuMDYtMS4wNnYtMi4yNTFhMS4wMDQgMS4wMDQgMCAwIDEgMi4wMTMgMHYyLjI1MWMwIC41ODYuNDc0IDEuMDYgMS4wNiAxLjA2di0zLjMxMWExLjAwNCAxLjAwNCAwIDAgMSAyLjAxMiAwdjIuMjUxYzAgLjU4Ni40NzUgMS4wNiAxLjA2IDEuMDZ6TTE2LjI2NSAxMmEyLjcyOCAyLjcyOCAwIDEgMS01LjQ1NyAwIDIuNzI4IDIuNzI4IDAgMCAxIDUuNDU3IDB6bS0xLjA2IDBhMS42NjkgMS42NjkgMCAxIDAtMy4zMzggMCAxLjY2OSAxLjY2OSAwIDAgMCAzLjMzOCAwem0tNC44MiAwYTIuNzI4IDIuNzI4IDAgMSAxLTUuNDU4IDAgMi43MjggMi43MjggMCAwIDEgNS40NTcgMHptLTEuMDYgMGExLjY2OSAxLjY2OSAwIDEgMC0zLjMzOCAwIDEuNjY5IDEuNjY5IDAgMCAwIDMuMzM4IDB6Ii8+PC9zdmc+"},
+{"n":"iLovePdf Premium 1Yr","v":"iLovePdf Premium 1Yr","usd":0.5,"mmk":3200,"thb":19,"w":"","stock":"in stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRTUzMjJEIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+aUxvdmVQREY8L3RpdGxlPjxwYXRoIGQ9Ik0xNS4zNzQgMi4wOTRjLTEuMzQ3LjY1LTIuMzU2IDEuNzQ0LTMuMDk0IDIuOTg1QzExLjA5NSAzLjA4NyA5LjIxIDEuNDcgNi4zNTYgMS40NyAzLjUwMSAxLjQ3IDAgMy44OTQgMCA3Ljk4N2MwIDQuMTQ1IDMuNDU4IDYuMTA5IDUuMTcxIDcuMjE4IDEuODMxIDEuMTg1IDQuOTU1IDMuMzM5IDcuMTEgNy4zMjUgMi4xNTQtMy45ODYgNS4yNzgtNi4xNCA3LjEwOS03LjMyNSAxLjI4Ny0uODM0IDMuNTYtMi4xNTEgNC42MS00LjUxNFptLS4xMDQgOC44MzJWMy4xMzhsNy43ODggNy43ODhIMTUuMjd6Ii8+PC9zdmc+"},
+{"n":"N8N Starter 12m FW","v":"N8N Starter 12m FW","usd":24.99,"mmk":145200,"thb":852,"w":"300 days warranty","stock":"in stock","c":"Tools","logo":"data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRUE0QjcxIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+bjhuPC90aXRsZT48cGF0aCBkPSJNMjEuNDczNyA1LjY4NDJjLTEuMTc3MiAwLTIuMTY2My44MDUxLTIuNDQ2OCAxLjg5NDdoLTIuODk1NWMtMS4yMzUgMC0yLjI4OS44OTMtMi40OTIgMi4xMTFsLS4xMDM4LjYyM2ExLjI2MyAxLjI2MyAwIDAgMS0xLjI0NiAxLjA1NTVIMTEuMjg5Yy0uMjgwNS0xLjA4OTYtMS4yNjk2LTEuODk0Ny0yLjQ0NjgtMS44OTQ3cy0yLjE2NjMuODA1MS0yLjQ0NjcgMS44OTQ3SDQuOTczYy0uMjgwNS0xLjA4OTYtMS4yNjk2LTEuODk0Ny0yLjQ0NjgtMS44OTQ3QzEuMTMxMSA5LjQ3MzcgMCAxMC42MDQ3IDAgMTJzMS4xMzEgMi41MjYzIDIuNTI2MyAyLjUyNjNjMS4xNzcyIDAgMi4xNjYzLS44MDUxIDIuNDQ2OC0xLjg5NDdoMS40MjIzYy4yODA0IDEuMDg5NiAxLjI2OTYgMS44OTQ3IDIuNDQ2NyAxLjg5NDcgMS4xNzcyIDAgMi4xNjYzLS44MDUxIDIuNDQ2OC0xLjg5NDdoMS4wMDA4YTEuMjYzIDEuMjYzIDAgMCAxIDEuMjQ1OSAxLjA1NTVsLjEwMzguNjIzYy4yMDMgMS4yMTggMS4yNTcgMi4xMTEgMi40OTIgMi4xMTFoLjM2OTJjLjI4MDQgMS4wODk1IDEuMjY5NiAxLjg5NDcgMi40NDY4IDEuODk0NyAxLjM5NTIgMCAyLjUyNjMtMS4xMzEgMi41MjYzLTIuNTI2M3MtMS4xMzEtMi41MjYzLTIuNTI2My0yLjUyNjNjLTEuMTc3MiAwLTIuMTY2NC44MDUtMi40NDY4IDEuODk0N2gtLjM2OTJhMS4yNjMgMS4yNjMgMCAwIDEtMS4yNDYtMS4wNTU1bC0uMTAzNy0uNjIzQTIuNTIgMi41MiAwIDAgMCAxMy45NjA3IDEyYTIuNTIgMi41MiAwIDAgMCAuODIxLTEuNDc5NGwuMTAzOC0uNjIzYTEuMjYzIDEuMjYzIDAgMCAxIDEuMjQ1OS0xLjA1NTVoMi44OTU1Yy4yODA1IDEuMDg5NiAxLjI2OTYgMS44OTQ3IDIuNDQ2OCAxLjg5NDcgMS4zOTUyIDAgMi41MjYzLTEuMTMxIDIuNTI2My0yLjUyNjNzLTEuMTMxLTIuNTI2My0yLjUyNjMtMi41MjYzbTAgMS4yNjMyYTEuMjYzIDEuMjYzIDAgMCAxIDEuMjYzMSAxLjI2MzEgMS4yNjMgMS4yNjMgMCAwIDEtMS4yNjMxIDEuMjYzMiAxLjI2MyAxLjI2MyAwIDAgMS0xLjI2MzItMS4yNjMyIDEuMjYzIDEuMjYzIDAgMCAxIDEuMjYzMi0xLjI2MzFNMi41MjYzIDEwLjczNjhBMS4yNjMgMS4yNjMgMCAwIDEgMy43ODk1IDEyYTEuMjYzIDEuMjYzIDAgMCAxLTEuMjYzMiAxLjI2MzJBMS4yNjMgMS4yNjMgMCAwIDEgMS4yNjMyIDEyYTEuMjYzIDEuMjYzIDAgMCAxIDEuMjYzMS0xLjI2MzJtNi4zMTU4IDBBMS4yNjMgMS4yNjMgMCAwIDEgMTAuMTA1MyAxMmExLjI2MyAxLjI2MyAwIDAgMS0xLjI2MzIgMS4yNjMyQTEuMjYzIDEuMjYzIDAgMCAxIDcuNTc5IDEyYTEuMjYzIDEuMjYzIDAgMCAxIDEuMjYzMi0xLjI2MzJtMTAuMTA1MyAzLjc4OTVhMS4yNjMgMS4yNjMgMCAwIDEgMS4yNjMxIDEuMjYzMiAxLjI2MyAxLjI2MyAwIDAgMS0xLjI2MzEgMS4yNjMxIDEuMjYzIDEuMjYzIDAgMCAxLTEuMjYzMi0xLjI2MzEgMS4yNjMgMS4yNjMgMCAwIDEgMS4yNjMyLTEuMjYzMiIvPjwvc3ZnPg=="}
+];
+var CATEGORIES = ["အားလုံး","AI Chat","Image/Video","Design","Streaming","Learning","Tools"];
+var PAYMENTS = {
+  mmk:[
+    {name:"KBZPay",badge:"KBZ",color:"#0054a6",cur:"ကျပ် · MMK",num:"09788922566",holder:"Ma Pen Ei Phyu"},
+    {name:"Wave Money",badge:"Wave",color:"#f2a900",cur:"ကျပ် · MMK",num:"09788922566",holder:"Thein San Oo"}
+  ],
+  thb:[
+    {name:"K Bank",badge:"K+",color:"#00a651",cur:"ဘတ် · THB",num:"1838477700",holder:""},
+    {name:"TrueMoney",badge:"True",color:"#e4002b",cur:"ဘတ် · THB",num:"0626650260",holder:"Thin Zan Oo"},
+    {name:"PromptPay",badge:"PP",color:"#003d7c",cur:"ဘတ် · THB",num:"",holder:""}
+  ]
+};
+
+var state={cat:"အားလုံး",query:"",payCur:"mmk"};
+
+/* Telegram Mini App: plain target="_blank" t.me links do nothing inside the
+   Mini App webview, so buying must go through the WebApp bridge. */
+var tg=(window.Telegram&&window.Telegram.WebApp)?window.Telegram.WebApp:null;
+var inTelegram=!!(tg&&tg.initData);
+if(inTelegram){
+  tg.ready();
+  if(tg.expand)tg.expand();
+}
+function openBot(url){
+  if(inTelegram&&tg.openTelegramLink){tg.openTelegramLink(url);return}
+  window.open(url,"_blank","noopener");
+}
+var grid=document.getElementById("grid"),empty=document.getElementById("empty"),
+    resultLine=document.getElementById("result-line");
+var shield='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>';
+
+function fmt(n){return n.toLocaleString("en-US")}
+function usd(n){return "$"+n.toFixed(2)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function warrantyText(p){return p.w?p.w:"—"}
+function inStock(p){return p.stock!=="out of stock"}
+function stockLabel(p){return inStock(p)?"Stock ရှိသည်":"ကုန်နေပါပြီ"}
+
+document.querySelectorAll(".nav-btn").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll(".nav-btn").forEach(function(b){b.removeAttribute("aria-current")});
+    btn.setAttribute("aria-current","page");
+    document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active")});
+    document.getElementById("page-"+btn.dataset.page).classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+var chipsEl=document.getElementById("chips");
+CATEGORIES.forEach(function(cat){
+  var count=cat==="အားလုံး"?PRODUCTS.length:PRODUCTS.filter(function(p){return p.c===cat}).length;
+  var b=document.createElement("button");
+  b.type="button";b.className="chip";b.dataset.cat=cat;
+  b.setAttribute("aria-pressed",cat===state.cat?"true":"false");
+  b.innerHTML=esc(cat)+'<span class="n">'+count+"</span>";
+  b.addEventListener("click",function(){
+    state.cat=cat;
+    chipsEl.querySelectorAll(".chip").forEach(function(c){
+      c.setAttribute("aria-pressed",c.dataset.cat===cat?"true":"false")});
+    render();
+  });
+  chipsEl.appendChild(b);
+});
+
+function visible(){
+  var q=state.query.trim().toLowerCase();
+  return PRODUCTS.filter(function(p){
+    if(state.cat!=="အားလုံး"&&p.c!==state.cat)return false;
+    if(!q)return true;
+    return (p.n+" "+p.v+" "+p.c).toLowerCase().indexOf(q)!==-1;
+  });
+}
+
+function render(){
+  var list=visible();
+  grid.innerHTML=list.map(function(p){
+    var idx=PRODUCTS.indexOf(p),out=!inStock(p);
+    return '<button type="button" class="card'+(out?" out":"")+'" data-idx="'+idx+'" aria-label="'+
+      esc(p.n)+" — "+fmt(p.mmk)+" ကျပ်၊ "+stockLabel(p)+'၊ အသေးစိတ် ကြည့်ရန် နှိပ်ပါ">'+
+      '<span class="card-top"><span class="logo-tile"><img src="'+p.logo+'" alt="'+esc(p.n)+' logo" loading="lazy" /></span>'+
+      '<span class="stock'+(out?" out":"")+'">'+stockLabel(p)+"</span></span>"+
+      '<span class="p-name">'+esc(p.n)+"</span>"+
+      '<span class="p-variant">'+esc(p.v)+"</span>"+
+      '<span class="p-warranty">'+shield+"အာမခံ: "+esc(warrantyText(p))+"</span>"+
+      '<span class="card-foot"><span class="prices">'+
+        '<span class="pr-mmk">'+fmt(p.mmk)+' <span class="u">ကျပ်</span></span>'+
+        '<span class="pr-alt">• '+fmt(p.thb)+' ဘတ်</span>'+
+        '<span class="pr-alt">• '+usd(p.usd)+"</span></span>"+
+      '<span class="order-hint">'+(out?"ကုန်နေပါပြီ — အသေးစိတ် ကြည့်ပါ →":"မှာရန် နှိပ်ပါ →")+"</span></span></button>";
+  }).join("");
+  empty.hidden=list.length>0;
+  grid.hidden=list.length===0;
+  resultLine.innerHTML=list.length?
+    "ပစ္စည်း <strong>"+list.length+"</strong> မျိုး ပြထားပါတယ်"+
+    (state.cat!=="အားလုံး"?" · "+esc(state.cat):""):"";
+  grid.querySelectorAll(".card").forEach(function(card){
+    card.addEventListener("click",function(){openSheet(PRODUCTS[Number(card.dataset.idx)])});
+  });
+}
+
+var searchInput=document.getElementById("search"),searchBox=document.getElementById("search-box");
+searchInput.addEventListener("input",function(){
+  state.query=searchInput.value;
+  searchBox.classList.toggle("has-text",!!searchInput.value);
+  render();
+});
+document.getElementById("search-clear").addEventListener("click",function(){
+  searchInput.value="";state.query="";searchBox.classList.remove("has-text");render();searchInput.focus();
+});
+document.getElementById("empty-reset").addEventListener("click",function(){
+  searchInput.value="";state.query="";state.cat="အားလုံး";searchBox.classList.remove("has-text");
+  chipsEl.querySelectorAll(".chip").forEach(function(c){
+    c.setAttribute("aria-pressed",c.dataset.cat==="အားလုံး"?"true":"false")});
+  render();
+});
+
+function payCardHTML(pay){
+  var body=pay.num?
+    '<div class="pay-row"><span class="pay-num">'+esc(pay.num)+'</span>'+
+    '<button type="button" class="copy-btn" data-copy="'+esc(pay.num)+'">နံပါတ် ကူးပါ</button></div>'+
+    (pay.holder?'<div class="pay-holder">အကောင့်အမည် — '+esc(pay.holder)+"</div>":""):
+    '<div class="pay-soon">မရှိသေးပါ — နောက်မှ ဖြည့်ပါမယ်။</div>';
+  return '<div class="pay-card"><div class="pay-head">'+
+    '<span class="pay-badge" style="background:'+pay.color+'">'+esc(pay.badge)+"</span>"+
+    '<span><span class="pay-name">'+esc(pay.name)+'</span><br /><span class="pay-cur">'+esc(pay.cur)+"</span></span></div>"+
+    body+"</div>";
+}
+document.getElementById("wallet-pays").innerHTML=
+  PAYMENTS.mmk.concat(PAYMENTS.thb).map(payCardHTML).join("");
+
+function copyText(text,done){
+  done=done||function(){};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true)},function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea"),ok=false;
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{ok=document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);
+    done(ok);
+  }
+}
+document.addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-copy]"):null;
+  if(!btn)return;
+  var old=btn.textContent;
+  copyText(btn.dataset.copy,function(ok){
+    if(!ok){
+      if(inTelegram&&tg.showAlert)tg.showAlert("ကူးလို့ မရပါ — ဒီနံပါတ်ကို မှတ်ထားပါ:\n"+btn.dataset.copy);
+      btn.textContent="ကူးမရပါ";
+      setTimeout(function(){btn.textContent=old},1800);
+      return;
+    }
+    btn.textContent="ကူးပြီးပါပြီ ✓";
+    var note=document.getElementById("invite-copied");
+    if(note&&btn.dataset.copy.indexOf("t.me")!==-1)
+      note.textContent="Link ကူးပြီးပါပြီ — သူငယ်ချင်းဆီ ပို့ပေးလိုက်ပါ။";
+    setTimeout(function(){btn.textContent=old},1800);
+  });
+});
+
+var sheet=document.getElementById("sheet"),scrim=document.getElementById("scrim"),
+    current=null,lastFocus=null;
+
+function fillSheet(p){
+  document.getElementById("sheet-logo").src=p.logo;
+  document.getElementById("sheet-logo").alt=p.n+" logo";
+  document.getElementById("sheet-title").textContent=p.n;
+  document.getElementById("sheet-variant").textContent=p.v;
+  document.getElementById("sp-mmk").textContent=fmt(p.mmk)+" ကျပ်";
+  document.getElementById("sp-thb").textContent=fmt(p.thb)+" ဘတ်";
+  document.getElementById("sp-usd").textContent=usd(p.usd);
+  document.getElementById("sheet-warranty").innerHTML=shield+"အာမခံ: "+esc(warrantyText(p));
+  var out=!inStock(p),badge=document.getElementById("sheet-stock");
+  badge.textContent=stockLabel(p);
+  badge.classList.toggle("out",out);
+  document.getElementById("sheet-out-note").hidden=!out;
+  document.getElementById("sheet-steps-title").hidden=out;
+  document.getElementById("sheet-steps").hidden=out;
+  document.getElementById("copy-order").hidden=out;
+  document.getElementById("sheet-order-btn").textContent=
+    out?"Telegram bot မှာ Stock မေးပါ":"Telegram bot မှာ မှာပါ";
+  document.getElementById("pay-mmk-amt").textContent=fmt(p.mmk)+" ကျပ်";
+  document.getElementById("pay-thb-amt").textContent=fmt(p.thb)+" ဘတ်";
+  document.getElementById("copied-note").textContent="";
+  renderSheetPays();
+}
+function renderSheetPays(){
+  document.getElementById("pay-mmk").setAttribute("aria-pressed",state.payCur==="mmk"?"true":"false");
+  document.getElementById("pay-thb").setAttribute("aria-pressed",state.payCur==="thb"?"true":"false");
+  document.getElementById("sheet-pays").innerHTML=PAYMENTS[state.payCur].map(payCardHTML).join("");
+  syncMainButton();
+}
+function syncMainButton(){
+  if(!inTelegram||!tg.MainButton)return;
+  if(!current){tg.MainButton.hide();return}
+  var text=inStock(current)
+    ?"မှာယူမယ် · "+(state.payCur==="mmk"?fmt(current.mmk)+" ကျပ်":fmt(current.thb)+" ဘတ်")
+    :"Stock မေးရန် bot သို့ သွားပါ";
+  tg.MainButton.setParams({text:text,color:"#1d9e57",text_color:"#ffffff",is_active:true,is_visible:true});
+}
+document.getElementById("pay-mmk").addEventListener("click",function(){state.payCur="mmk";renderSheetPays()});
+document.getElementById("pay-thb").addEventListener("click",function(){state.payCur="thb";renderSheetPays()});
+
+function openSheet(p){
+  current=p;lastFocus=document.activeElement;
+  fillSheet(p);
+  sheet.hidden=false;
+  requestAnimationFrame(function(){scrim.classList.add("open");sheet.classList.add("open")});
+  document.body.style.overflow="hidden";
+  document.getElementById("sheet-close").focus();
+  syncMainButton();
+  if(inTelegram&&tg.BackButton)tg.BackButton.show();
+}
+function closeSheet(){
+  scrim.classList.remove("open");sheet.classList.remove("open");
+  document.body.style.overflow="";current=null;
+  setTimeout(function(){sheet.hidden=true},300);
+  if(lastFocus)lastFocus.focus();
+  syncMainButton();
+  if(inTelegram&&tg.BackButton)tg.BackButton.hide();
+}
+if(inTelegram){
+  if(tg.MainButton)tg.MainButton.onClick(function(){placeOrder()});
+  if(tg.BackButton)tg.BackButton.onClick(function(){if(current)closeSheet()});
+}
+document.getElementById("sheet-close").addEventListener("click",closeSheet);
+scrim.addEventListener("click",closeSheet);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&current)closeSheet();
+});
+
+function orderText(){
+  var price=state.payCur==="mmk"?fmt(current.mmk)+" ကျပ်":fmt(current.thb)+" ဘတ်";
+  return "မှာယူချင်ပါတယ် — "+current.n+"\n"+current.v+"\n"+
+    "ဈေးနှုန်း: "+price+" ("+fmt(current.mmk)+" ကျပ် • "+fmt(current.thb)+" ဘတ် • "+usd(current.usd)+")\n"+
+    "အာမခံ: "+warrantyText(current);
+}
+function placeOrder(){
+  if(!current||!inStock(current)){openBot("https://t.me/sumbootpremiumbot");return}
+  if(inTelegram&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred("medium");
+  /* Deep link carries the product index + currency so the bot can start the
+     order for exactly this item; the order text is copied first so the buyer
+     can paste it (with the payment screenshot) in the bot chat. */
+  var url="https://t.me/sumbootpremiumbot?start=buy_"+PRODUCTS.indexOf(current)+"_"+state.payCur;
+  var went=false;
+  function go(){if(went)return;went=true;openBot(url)}
+  copyText(orderText(),go);
+  setTimeout(go,700);
+}
+document.getElementById("sheet-order-btn").addEventListener("click",function(e){
+  e.preventDefault();
+  placeOrder();
+});
+document.getElementById("copy-order").addEventListener("click",function(){
+  if(!current)return;
+  copyText(orderText(),function(ok){
+    document.getElementById("copied-note").textContent=ok
+      ?"ကူးပြီးပါပြီ — Telegram bot မှာ paste လုပ်ပြီး ပို့ပါ။"
+      :"ကူးလို့ မရပါ — «Telegram bot မှာ မှာပါ» ခလုပ်ကို နှိပ်ပြီး bot ထဲမှာ ပစ္စည်းနာမည် ရိုက်ပို့ပါ။";
+  });
+});
+/* Every other bot link on the page must also go through the Mini App bridge;
+   target="_blank" navigation is swallowed inside Telegram. */
+document.querySelectorAll('a[href^="https://t.me/"]').forEach(function(a){
+  if(a.id==="sheet-order-btn")return;
+  a.addEventListener("click",function(e){
+    if(!inTelegram)return;
+    e.preventDefault();
+    openBot(a.href);
+  });
+});
+
+render();
+</script>
+</body>
+</html>
